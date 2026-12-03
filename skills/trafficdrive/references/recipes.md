@@ -73,6 +73,9 @@ Only after recipe 1 succeeded and the user approved the numbers.
 
 `platform: "random"` varies it per session. The `social*` options are seconds.
 
+- To open a specific page on the platform (a post, a profile) before the target, add `socialLink` and set `socialLaunchBehavior` to `link_then_target` or `platform_then_link_then_target`. Without `socialLink` those two behave like the default `platform_then_target`.
+- The visit reaches the target by clicking a link on the platform page, so the target sees the platform as its `Referer`. It keeps doing so even when the target page never finishes loading.
+
 ## 5. Scheduling
 
 Confirm timezone and settings with the user, then create the schedule. The campaign body uses the same option names as the start tools, plus `mode`.
