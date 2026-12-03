@@ -1367,6 +1367,14 @@ function buildReferralConfig(body) {
     const p = SOCIAL_PLATFORMS[platformId];
     platforms = p ? [p] : Object.values(SOCIAL_PLATFORMS);
   }
+  // Optional specific page on the platform to open before the target (a post, profile,
+  // …). This is the "custom social link" that link_then_target / platform_then_link_then_target
+  // open — without it those behaviors had nothing to open, so they silently skipped the step.
+  let socialLink = String(body.socialLink || '').trim();
+  if (socialLink) {
+    try { socialLink = normalizeUrlInput(socialLink, true, 'URL'); } catch (_) { socialLink = ''; }
+    if (socialLink) platforms = platforms.map((p) => ({ ...p, destinationUrl: socialLink }));
+  }
   const behaviors = ['platform_then_target', 'link_then_target', 'platform_then_link_then_target'];
   return {
     ...commonConfig(body),
@@ -1570,6 +1578,19 @@ let proxiesRestored = false;
 // the campaign's own address — in parallel, stopping as soon as enough have passed — and only those are used. If none
 // pass, the campaign does not start: quietly running without proxies would expose the user's own address.
 function campaignTestUrl(mode, body) {
+  if (mode === 'referral') {
+    // A referral session opens the SOCIAL PLATFORM first and only then the target.
+    // A proxy that opens the target but is blocked by the platform passes a target-only
+    // check, then kills every session on the very first navigation. So when a specific
+    // platform is pinned we gate the proxies on the platform (the first, riskiest hop).
+    // With a "random" platform there is no single first hop to test, so we gate on the
+    // target — the one address every session actually reaches.
+    const pid = (body.platform || 'random').toLowerCase();
+    const platform = SOCIAL_PLATFORMS[pid];
+    if (platform) {
+      try { return normalizeUrlInput(platform.url, false, 'URL') || platform.url; } catch (_) { return platform.url; }
+    }
+  }
   const raw = mode === 'gmaps' ? (body.website || body.targetUrl) : (body.url || body.targetUrl);
   if (!raw) return null;
   try { return normalizeUrlInput(raw, false, 'URL') || null; } catch (_) { return null; }
@@ -1596,6 +1617,11 @@ async function verifyCampaignProxies(mode, body) {
   let url = campaignTestUrl(mode, body);
   let site = url ? new URL(url).origin : 'generic';
   let fallback = null;
+  // For a referral campaign the first hop is the social platform (the primary check
+  // above). If that platform cannot be opened by a plain client, we still want to judge
+  // the proxies by a real page — the target is the one address every referral session
+  // actually reaches — rather than the generic connectivity check.
+  const secondaryUrl = mode === 'referral' ? campaignTestUrl('referral', { ...body, platform: 'random' }) : null;
   const split = (siteKey) => {
     const good = [], unknown = [];
     let cached = 0;
@@ -1619,11 +1645,12 @@ async function verifyCampaignProxies(mode, body) {
     let job = await run(url, unknown, needed - good.length);
     if (job.status === 'error' && url) {
       // The address does not open for us even without a proxy (it may turn away non-browser clients while real browsers
-      // get in). That is not a reason to block the campaign: fall back to the quick general check instead.
+      // get in). That is not a reason to block the campaign: fall back to a check we can actually run.
       fallback = job.error;
-      url = null; site = 'generic';
+      const nextUrl = (secondaryUrl && secondaryUrl !== url) ? secondaryUrl : null;
+      url = nextUrl; site = url ? new URL(url).origin : 'generic';
       ({ good, unknown, cached } = split(site));
-      job = good.length < needed && unknown.length ? await run(null, unknown, needed - good.length) : null;
+      job = good.length < needed && unknown.length ? await run(url, unknown, needed - good.length) : null;
     }
     if (job) {
       if (job.status === 'error') throw httpError(503, job.error);

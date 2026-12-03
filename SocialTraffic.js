@@ -320,9 +320,17 @@ async function navigateWithReferrer(page, targetUrl, platformUrl, emitter, sessi
       a.click();
     }, targetUrl);
 
-    // Wait for the navigation that the click triggers. Give proxies more time.
+    // Wait for the navigation the click triggered. We must NOT gate on 'networkidle':
+    // many real targets keep persistent connections open (WebSockets, analytics
+    // long-polls, chat) and never settle to idle, so a networkidle wait would time
+    // out, we would fall back to a referer-less page.goto, and the visit would land
+    // as "direct" instead of referral — defeating the whole point. 'domcontentloaded'
+    // is the point at which the click's document has committed, and that document's
+    // request is the one carrying the platform URL as Referer. Give proxies more time.
     const navTimeout = usingProxy ? 120000 : 60000;
-    await page.waitForNavigation({ waitUntil: 'networkidle', timeout: navTimeout });
+    await page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: navTimeout });
+    // Best-effort full settle for pages that do reach idle; busy pages just skip past it.
+    try { await page.waitForLoadState('networkidle', { timeout: usingProxy ? 15000 : 6000 }); } catch (_) {}
 
     // Verify we landed on the right page (basic sanity check).
     const landed = page.url();
