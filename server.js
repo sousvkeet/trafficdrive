@@ -1370,11 +1370,10 @@ function buildReferralConfig(body) {
   // Optional specific page on the platform to open before the target (a post, profile,
   // …). This is the "custom social link" that link_then_target / platform_then_link_then_target
   // open — without it those behaviors had nothing to open, so they silently skipped the step.
-  let socialLink = String(body.socialLink || '').trim();
-  if (socialLink) {
-    try { socialLink = normalizeUrlInput(socialLink, true, 'URL'); } catch (_) { socialLink = ''; }
-    if (socialLink) platforms = platforms.map((p) => ({ ...p, destinationUrl: socialLink }));
-  }
+  // A malformed link is refused with a clear 400 rather than dropped: silently skipping the
+  // link step would run a campaign that is not what the user asked for.
+  const socialLink = normalizeUrlInput(body.socialLink, false, 'Social link');
+  if (socialLink) platforms = platforms.map((p) => ({ ...p, destinationUrl: socialLink }));
   const behaviors = ['platform_then_target', 'link_then_target', 'platform_then_link_then_target'];
   return {
     ...commonConfig(body),
