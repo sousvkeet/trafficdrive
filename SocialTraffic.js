@@ -4,6 +4,7 @@ const EventEmitter = require('events');
 const stopManager = require('./StopManager.js');
 const { installCaptchaGuard } = require('./CaptchaGuard.js');
 const { installPrivacyGuard } = require('./PrivacyGuard.js');
+const SessionPrefs = require('./SessionPrefs.js');
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
@@ -60,55 +61,9 @@ function getViewport(device, autoRotateResolutions, vpWidth, vpHeight) {
 }
 
 async function humanScroll(page, scrollDirection, waitTimeMs) {
-  await page.evaluate((direction) => {
-    return new Promise((resolve) => {
-      const body = document.body;
-      const html = document.documentElement;
-      const documentHeight = Math.max(
-        body.scrollHeight,
-        body.offsetHeight,
-        html.clientHeight,
-        html.scrollHeight,
-        html.offsetHeight
-      );
-      const viewportHeight = window.innerHeight;
-      const startY = window.scrollY;
-      let targetY;
-
-      if (direction === 'down') {
-        const scrollAmount = documentHeight * (0.6 + Math.random() * 0.2);
-        targetY = Math.min(startY + scrollAmount, documentHeight - viewportHeight);
-      } else {
-        targetY = Math.max(0, startY - (startY * (0.4 + Math.random() * 0.2)));
-      }
-
-      const duration = 2000 + Math.random() * 3000;
-      const startTime = performance.now();
-
-      const easeInOutQuad = (t) => t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
-
-      function scrollStep(timestamp) {
-        const elapsed = timestamp - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const easedProgress = easeInOutQuad(progress);
-
-        window.scrollTo({
-          top: startY + (targetY - startY) * easedProgress,
-          behavior: 'auto'
-        });
-
-        if (progress < 1) {
-          requestAnimationFrame(scrollStep);
-        } else {
-          resolve();
-        }
-      }
-
-      requestAnimationFrame(scrollStep);
-    });
-  }, scrollDirection);
-
-  await sleep(waitTimeMs || randomBetween(500, 2000));
+  // One implementation for every engine: honours the Scroll System page (distance, duration, mode)
+  // and the mouse-movement setting. See SessionPrefs.js.
+  return SessionPrefs.humanScroll(page, scrollDirection, waitTimeMs);
 }
 
 async function smoothNaturalScroll(page, scrollDirectionConfig, scrollDownWaitMs, scrollUpWaitMs) {
@@ -254,7 +209,9 @@ async function visitInternalPages(page, config, emitter, sessionNum, isStopped, 
     let navigated = await clickInternalLink(page, link);
     if (!navigated) {
       try {
-        await page.goto(link, { waitUntil: 'domcontentloaded', timeout: 45000 });
+        // Like a real click, arrive from the page we were on (not as a referer-less load).
+        const from = page.url();
+        await page.goto(link, { waitUntil: 'domcontentloaded', timeout: 45000, ...(/^https?:/i.test(from) ? { referer: from } : {}) });
         if (captchaGuard) await captchaGuard.waitForCaptchaResolution();
         navigated = normalizeUrl(page.url()) === key;
       } catch (err) {
@@ -291,6 +248,33 @@ async function visitInternalPages(page, config, emitter, sessionNum, isStopped, 
   }
 }
 
+// Identity of a site for "did we end up somewhere else?" checks: the host without a leading "www."
+// (so example.com and www.example.com are the same site), plus a non-default port (so
+// localhost:3000 and localhost:8080 are not).
+function siteHost(u) {
+  try {
+    const p = new URL(u);
+    return p.hostname.toLowerCase().replace(/^www\./, '') + (p.port ? ':' + p.port : '');
+  } catch (_) { return ''; }
+}
+
+// Read document.referrer on the page we just reached — exactly what analytics scripts (GA4,
+// Plausible, …) read — and say so in the log. An empty referrer means the visit will be
+// counted as direct, which is the one thing this mode exists to avoid, so it is a warning.
+async function reportReferrer(page, emitter, sessionNum) {
+  try {
+    const seen = await page.evaluate(() => document.referrer || '');
+    if (seen) {
+      emitter.emit('log', `[Session ${sessionNum}] Referrer seen by the target: ${seen}`);
+      return true;
+    }
+    emitter.emit('log', `[Session ${sessionNum}] No referrer reached the target — this visit will be counted as direct`, 'WARN');
+    return false;
+  } catch (_) {
+    return false;   // page closed or navigating: nothing to report
+  }
+}
+
 /**
  * Navigate to targetUrl in a way that preserves the social platform page as
  * the HTTP Referer, so analytics tools (GA4, Plausible, etc.) record the
@@ -305,39 +289,59 @@ async function visitInternalPages(page, config, emitter, sessionNum, isStopped, 
  */
 async function navigateWithReferrer(page, targetUrl, platformUrl, emitter, sessionNum, usingProxy = false) {
   try {
+    const navTimeout = usingProxy ? 120000 : 60000;
     // Inject an invisible anchor and click it. Using rel="noreferrer" would
     // strip the referer, so we deliberately omit it. We also set the referrer
     // policy on the element to "unsafe-url" to maximise referer preservation
     // across same-site / cross-site boundaries.
-    await page.evaluate((url) => {
-      const a = document.createElement('a');
-      a.href = url;
-      a.style.position = 'fixed';
-      a.style.opacity = '0';
-      a.style.pointerEvents = 'none';
-      a.referrerPolicy = 'unsafe-url';   // send full URL as Referer
-      document.body.appendChild(a);
-      a.click();
-    }, targetUrl);
+    //
+    // The click and the wait for its navigation are started TOGETHER. Started one after
+    // the other, a fast target could commit before the wait was attached; the click would
+    // then look like a failure and trigger a second, referer-less visit.
+    await Promise.all([
+      page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: navTimeout }),
+      page.evaluate((url) => {
+        const a = document.createElement('a');
+        a.href = url;
+        a.style.position = 'fixed';
+        a.style.opacity = '0';
+        a.style.pointerEvents = 'none';
+        a.referrerPolicy = 'unsafe-url';   // send full URL as Referer
+        document.body.appendChild(a);
+        a.click();
+      }, targetUrl).catch((err) => {
+        // A click that navigates can tear down the page's script context under evaluate();
+        // that is the navigation we are waiting for, not a failure.
+        if (!/context was destroyed|navigation/i.test(String((err && err.message) || ''))) throw err;
+      }),
+    ]);
 
-    // Wait for the navigation the click triggered. We must NOT gate on 'networkidle':
-    // many real targets keep persistent connections open (WebSockets, analytics
-    // long-polls, chat) and never settle to idle, so a networkidle wait would time
-    // out, we would fall back to a referer-less page.goto, and the visit would land
-    // as "direct" instead of referral — defeating the whole point. 'domcontentloaded'
-    // is the point at which the click's document has committed, and that document's
-    // request is the one carrying the platform URL as Referer. Give proxies more time.
-    const navTimeout = usingProxy ? 120000 : 60000;
-    await page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: navTimeout });
+    // We must NOT gate on 'networkidle': many real targets keep persistent connections
+    // open (WebSockets, analytics long-polls, chat) and never settle to idle, so a
+    // networkidle wait would time out, we would fall back to a referer-less page.goto,
+    // and the visit would land as "direct" instead of referral — defeating the whole
+    // point. 'domcontentloaded' (above) is the point at which the click's document has
+    // committed, and that document's request is the one carrying the platform URL as
+    // Referer. Proxies get a longer wait.
     // Best-effort full settle for pages that do reach idle; busy pages just skip past it.
     try { await page.waitForLoadState('networkidle', { timeout: usingProxy ? 15000 : 6000 }); } catch (_) {}
 
-    // Verify we landed on the right page (basic sanity check).
+    // Did the click really take us to the site? Judge by where we are NOT, rather than by an
+    // exact origin match: a target that redirects (example.com -> www.example.com, http ->
+    // https, a short link -> its destination) has still been reached, with the referrer, by
+    // this click. Calling that a failure made the caller load the page a second time with no
+    // referrer — a double visit, the second one counted as direct.
     const landed = page.url();
-    const targetOrigin = new URL(targetUrl).origin;
-    if (!landed.startsWith(targetOrigin)) {
-      emitter.emit('log', `[Session ${sessionNum}] Referral click landed on unexpected URL: ${landed}`);
+    if (!landed || landed === 'about:blank' || landed.startsWith('chrome-error://')) {
+      emitter.emit('log', `[Session ${sessionNum}] Referral click did not reach the site (landed on ${landed || 'nothing'})`);
       return false;
+    }
+    if (siteHost(landed) === siteHost(platformUrl) && siteHost(landed) !== siteHost(targetUrl)) {
+      emitter.emit('log', `[Session ${sessionNum}] Referral click stayed on the platform: ${landed}`);
+      return false;
+    }
+    if (siteHost(landed) !== siteHost(targetUrl)) {
+      emitter.emit('log', `[Session ${sessionNum}] The target redirected to ${landed}`);
     }
 
     emitter.emit('log', `[Session ${sessionNum}] Referral navigation succeeded (referrer: ${platformUrl})`);
@@ -362,7 +366,9 @@ async function waitForPageToSettle(page) {
  * a single retry.
  */
 async function patientGoto(page, url, opts = {}) {
-  const { timeout = 60000, waitUntil = 'networkidle', usingProxy = false, label = '', emitter = null, sessionNum = 0, isStopped = null } = opts;
+  // `referer`: the page this visit must appear to come from. It is sent as the Referer header on
+  // EVERY attempt, so even a fallback navigation is still counted as coming from the platform.
+  const { timeout = 60000, waitUntil = 'domcontentloaded', usingProxy = false, label = '', emitter = null, sessionNum = 0, isStopped = null, referer = null } = opts;
   const maxAttempts = usingProxy ? 6 : 2;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     if (isStopped && isStopped()) throw new Error('__STOPPED__');
@@ -373,16 +379,20 @@ async function patientGoto(page, url, opts = {}) {
       if (emitter && usingProxy) {
         emitter.emit('log', `[Session ${sessionNum}] Loading ${label} (attempt ${attempt}/${maxAttempts})...`);
       }
-      await page.goto(url, { waitUntil, timeout: navTimeout });
+      await page.goto(url, { waitUntil, timeout: navTimeout, ...(referer ? { referer } : {}) });
       return true;
     } catch (err) {
       if (isStopped && isStopped()) throw new Error('__STOPPED__');
       const errMsg = (err.message || '');
       if (/timeout|timed out/i.test(errMsg) && attempt < maxAttempts) {
         if (emitter) emitter.emit('log', `[Session ${sessionNum}] ${label} slow, retrying...`, 'WARN');
-        // Try force-navigate via window.location
-        try { await page.evaluate((u) => { window.location.href = u; }, url); } catch (_) {}
-        try { await page.waitForNavigation({ waitUntil: 'commit', timeout: usingProxy ? 30000 : 15000 }).catch(() => {}); } catch (_) {}
+        // Try force-navigate via window.location. Not when a referer must be kept: that
+        // navigation would send the current page's own (policy-trimmed) referrer instead,
+        // so the next attempt — page.goto with the referer — does the retrying.
+        if (!referer) {
+          try { await page.evaluate((u) => { window.location.href = u; }, url); } catch (_) {}
+          try { await page.waitForNavigation({ waitUntil: 'commit', timeout: usingProxy ? 30000 : 15000 }).catch(() => {}); } catch (_) {}
+        }
         await new Promise((r) => setTimeout(r, 2000));
         continue;
       }
@@ -460,8 +470,9 @@ async function runSocialSession(config, emitter, sessionNum, browserTracker, isS
   ];
 
   const vp = getViewport(device, autoRotateResolutions, viewportWidth, viewportHeight);
-  const ua = getUserAgent(userAgents, uaAutoRotate, device);
-  const platform = pickRandom(socialPlatforms);
+  const ua = SessionPrefs.pickUserAgent(config, sessionNum, () => getUserAgent(userAgents, uaAutoRotate, device));
+  // Settings → "Rotate traffic sources": take the platforms in turn (an even spread) instead of at random.
+  const platform = config.rotateSources ? socialPlatforms[(sessionNum - 1) % socialPlatforms.length] : pickRandom(socialPlatforms);
   const launchBehavior = socialLaunchBehavior || 'platform_then_target';
 
   // Build context-level proxy options (NOT passed to chromium.launch).
@@ -547,13 +558,14 @@ async function runSocialSession(config, emitter, sessionNum, browserTracker, isS
     // Build newContext options — proxy is attached here (NOT at launch level).
     // This avoids the "browser blinks and closes" issue caused by Playwright's
     // proxy-auth dialog appearing before any page loads.
+    // No extra headers here. "Referrer-Policy" is a RESPONSE header: sending it on requests
+    // does nothing, and no real browser does — it only marks the traffic as automated. What
+    // the target sees as Referer is decided by the anchor's referrerPolicy
+    // (navigateWithReferrer) or by page.goto's `referer` option (the fallbacks).
     const contextOptions = {
       viewport: { width: vp.width, height: vp.height },
       userAgent: ua,
-      // Ensure the browser sends Referer headers on cross-origin navigations.
-      extraHTTPHeaders: {
-        'Referrer-Policy': 'unsafe-url',
-      }
+      ...SessionPrefs.contextOptions(config),   // JavaScript on/off, timezone (Settings)
     };
     if (contextProxyOpts) {
       contextOptions.proxy = contextProxyOpts;
@@ -585,6 +597,9 @@ async function runSocialSession(config, emitter, sessionNum, browserTracker, isS
       onLog: (msg) => emitter.emit('log', msg),
     });
 
+    // Settings page: images, ads, cookies, scroll and mouse behaviour for this session.
+    await SessionPrefs.attach(context, page, config, (m) => emitter.emit('log', `[Session ${sessionNum}] ${m}`));
+
     if (isStopped()) {
       return false;
     }
@@ -608,8 +623,12 @@ async function runSocialSession(config, emitter, sessionNum, browserTracker, isS
 
     emitter.emit('log', `[Session ${sessionNum}] Launch behavior: ${launchBehavior}`);
     emitter.emit('log', `[Session ${sessionNum}] Navigating to social platform: ${platform.name} (${platform.url})`);
+    // 'domcontentloaded', not 'networkidle': social platforms stream and poll forever and never
+    // go idle, so waiting for idle burned the full timeout (twice, or six times with a proxy)
+    // before every session could continue. waitForPageToSettle below gives the page a
+    // best-effort moment to quiet down without making the session hostage to it.
     await patientGoto(page, platform.url, {
-      waitUntil: 'networkidle',
+      waitUntil: 'domcontentloaded',
       timeout: 60000,
       usingProxy: !!(contextProxyOpts && contextProxyOpts.server),
       label: platform.name,
@@ -653,7 +672,8 @@ async function runSocialSession(config, emitter, sessionNum, browserTracker, isS
       if (!destinationNavigated) {
         emitter.emit('log', `[Session ${sessionNum}] Custom link click failed, using direct navigation fallback...`);
         await patientGoto(page, destinationLink, {
-          waitUntil: 'networkidle',
+          waitUntil: 'domcontentloaded',
+          referer: currentSocialUrl,
           timeout: 60000,
           usingProxy: !!(contextProxyOpts && contextProxyOpts.server),
           label: 'custom link',
@@ -691,36 +711,35 @@ async function runSocialSession(config, emitter, sessionNum, browserTracker, isS
     if (isStopped()) return false;
 
     if (!navigated) {
-      // Last-resort fallback: use Playwright's referer option. This sets the
-      // HTTP Referer request header directly, which most analytics libraries
-      // (GA4, Plausible, etc.) read on the server side or via document.referrer.
-      emitter.emit('log', `[Session ${sessionNum}] Click navigation failed, falling back to referer header...`);
+      // Fallback: Playwright's referer option sets the HTTP Referer request header directly,
+      // which analytics (GA4, Plausible, server logs) read — so the visit is STILL counted as
+      // coming from the platform. (This used to be a plain goto with no referer, so any
+      // visit that needed the fallback landed as "direct".) patientGoto retries on its own.
+      emitter.emit('log', `[Session ${sessionNum}] Click navigation failed, falling back to the referer header...`);
       const usingProxy = !!(contextProxyOpts && contextProxyOpts.server);
       try {
         await patientGoto(page, targetUrl, {
-          waitUntil: 'networkidle',
+          waitUntil: 'domcontentloaded',
           timeout: 60000,
           usingProxy,
           label: 'target website',
           emitter,
           sessionNum,
           isStopped,
-        });
-      } catch (gotoErr) {
-        // patientGoto already retried extensively — if it still failed, try
-        // one last time with the referer header explicitly set.
-        if (isStopped()) return false;
-        emitter.emit('log', `[Session ${sessionNum}] Patient goto failed, trying with referer header...`, 'WARN');
-        await page.goto(targetUrl, {
-          waitUntil: 'networkidle',
-          timeout: usingProxy ? 120000 : 60000,
           referer: referralSource,
         });
+      } catch (gotoErr) {
+        if (isStopped()) return false;   // patientGoto throws __STOPPED__ on Stop
+        throw gotoErr;
       }
       if (captchaGuard) await captchaGuard.waitForCaptchaResolution();
     }
 
     if (isStopped()) return false;
+    // Evidence: what the target page itself sees as its referrer (what analytics scripts read).
+    const referrerSeen = await reportReferrer(page, emitter, sessionNum);
+    if (config.referrerStats) config.referrerStats[referrerSeen ? 'confirmed' : 'missing']++;
+    await SessionPrefs.maybeMouse(page);
     await stopManager.sleep(campaignId, 2000);
     if (isStopped()) return false;
     // Dismiss cookie/consent popups on the target site
@@ -769,6 +788,7 @@ async function main(config, emitter = new EventEmitter()) {
   let isStopped = false;
   let isPaused = false;
   let nextSessionIndex = 0;
+  const referrerStats = { confirmed: 0, missing: 0 };
   let activeBrowsers = 0;
   let openBrowsers = [];
 
@@ -835,7 +855,7 @@ async function main(config, emitter = new EventEmitter()) {
       if (isStopped) break;
 
       const sessionIndex = nextSessionIndex++;
-      const sessionConfig = { ...config };
+      const sessionConfig = { ...config, referrerStats };   // shared counter: how many visits arrived with a referrer
 
       tasks[sessionIndex].status = 'running';
       activeBrowsers++;
@@ -927,6 +947,15 @@ async function main(config, emitter = new EventEmitter()) {
 
   emitter.emit('status', isStopped ? 'stopped' : 'completed');
   emitter.emit('log', isStopped ? 'Campaign stopped.' : 'All sessions complete!');
+
+  // The answer to "did it work?": how many visits actually arrived with a social referrer.
+  const reached = referrerStats.confirmed + referrerStats.missing;
+  if (reached > 0) {
+    emitter.emit('log',
+      `Referrer check: ${referrerStats.confirmed} of ${reached} visit(s) reached the target with a social referrer` +
+      (referrerStats.missing ? ` — ${referrerStats.missing} arrived without one and will be counted as direct` : ''),
+      referrerStats.missing ? 'WARN' : undefined);
+  }
 
   const finalStats = {
     completed: tasks.filter(t => t.status === 'completed').length,

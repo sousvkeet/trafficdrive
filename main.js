@@ -1,4 +1,5 @@
-const { app, BrowserWindow, Menu, shell, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, Menu, shell, ipcMain, dialog, Tray, Notification, nativeImage } = require('electron');
+const { createDesktopIntegration } = require('./desktop-integration.js');
 const path = require('path');
 const crypto = require('crypto');
 
@@ -26,6 +27,8 @@ let mainWindow;
 // main process so the user doesn't need to run a separate Node process.
 let backendServer = null;
 let serverModule = null;
+// Settings → start with the computer, minimize to tray, desktop notifications (see desktop-integration.js).
+let desktop = null;
 
 async function startBackend() {
   try {
@@ -39,6 +42,12 @@ async function startBackend() {
     // proxyAutomation: keep working proxies loaded (saved across restarts, topped up when too few)
     backendServer = await serverModule.startServer({ token: API_TOKEN, publishConnectionInfo: true, proxyAutomation: true });
     console.log('[Backend] Server started on port 3000.');
+    // The Settings page drives these: apply what is saved now, and again whenever it changes.
+    if (desktop) {
+      serverModule.setNotifier(desktop.notify);
+      serverModule.onPrefsChanged(desktop.applyPrefs);
+      desktop.applyPrefs(serverModule.getPrefs(), { startup: true });
+    }
   } catch (err) {
     console.error('[Backend] Failed to start server:', err.message);
     // Don't crash the app if server fails - continue without backend
@@ -64,7 +73,7 @@ function createWindow() {
       height: 900,
       minWidth: 1100,
       minHeight: 700,
-      title: 'TrafficDrive v5.9',
+      title: `TrafficDrive v${app.getVersion()}`,
       backgroundColor: '#1a1a1a',
       autoHideMenuBar: true,
       icon: path.join(__dirname, 'logo.png'),
@@ -178,6 +187,9 @@ function createWindow() {
       console.log('[Main] Page finished loading');
     });
 
+    // Settings → "Minimize to tray on close": hide instead of quitting.
+    mainWindow.on('close', (event) => { if (desktop) desktop.onWindowClose(event); });
+
     mainWindow.on('closed', () => {
       mainWindow = null;
       console.log('[Main] Window closed');
@@ -265,6 +277,15 @@ app.whenReady().then(async () => {
       return { success: true, width: size[0], height: size[1] };
     }
     return { success: false, width: 1280, height: 800 };
+  });
+
+  // Windows attributes notifications to this id (it matches the installer's appId).
+  if (process.platform === 'win32') { try { app.setAppUserModelId('com.trafficdrive.app'); } catch (_) {} }
+  desktop = createDesktopIntegration({
+    app, Tray, Menu, nativeImage, Notification,
+    iconPath: path.join(__dirname, 'logo.png'),
+    getWindow: () => mainWindow,
+    log: (m) => console.log(m),
   });
 
   // Start the backend first so the dashboard's first API calls (saved

@@ -74,7 +74,8 @@ Only after recipe 1 succeeded and the user approved the numbers.
 `platform: "random"` varies it per session. The `social*` options are seconds.
 
 - To open a specific page on the platform (a post, a profile) before the target, add `socialLink` and set `socialLaunchBehavior` to `link_then_target` or `platform_then_link_then_target`. Without `socialLink` those two behave like the default `platform_then_target`.
-- The visit reaches the target by clicking a link on the platform page, so the target sees the platform as its `Referer`. It keeps doing so even when the target page never finishes loading.
+- The visit reaches the target by clicking a link on the platform page, so the target sees the platform as its `Referer`. It keeps doing so even when the target page never finishes loading, when the target redirects (`example.com` → `www.example.com`), and when the click has to be retried (the fallback sends the `Referer` header itself).
+- To confirm it worked, read the campaign log: every visit logs `Referrer seen by the target: <url>` (what the page's own `document.referrer` says, which is what analytics scripts read) and the run ends with `Referrer check: N of M visit(s) reached the target with a social referrer`. A `No referrer reached the target` warning means that visit will be counted as direct.
 
 ## 5. Scheduling
 
@@ -156,7 +157,7 @@ Updating: pass the `id` to `save_campaign` and only the fields you give change. 
 - Register an existing Chromium-based browser with `add_custom_browser` (`name`, absolute `path`).
 - `list_browser_catalog` is the app's Browser Library. `install_browser` (by catalog id) only works on Windows builds. On Linux or macOS, tell the user to install the browser normally and then register it with `add_custom_browser`.
 - `launch_browser` opens a browser window on the user's desktop for them to look at. Campaigns open their own.
-- `list_user_agents` (filter by `category`, `browser`, `os`, `search`) gives real User-Agent strings. Pass chosen ones as `userAgents`, with `"uaMode": "rotate"` to vary per session or `"first"` to always use the first.
+- `list_user_agents` (filter by `category`, `browser`, `os`, `search`) gives real User-Agent strings. Pass chosen ones as `userAgents`, with `"uaMode": "rotate"` to vary them or `"first"` to always use the first. With `rotate`, `"uaRotation": "sequential"` takes them in the order given (default `"random"`), and `"uaRotateEvery": 5` keeps each agent for 5 sessions before changing (default 1). This works in every mode, including Google Maps.
 
 ```json start_direct_traffic
 {"url": "https://staging.example.com", "sessions": 3, "device": "mobile", "userAgents": ["Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"], "uaMode": "first"}

@@ -97,7 +97,7 @@ function registerTools(server, ctx) {
 
   tool('start_referral_traffic', {
     title: 'Start referral traffic',
-    description: 'Start a campaign where browsers visit a social platform first and then reach the target page from it, so the visit appears as a referral. Returns a campaign id.',
+    description: 'Start a campaign where browsers visit a social platform first and then reach the target page from it, so the visit appears as a referral. Returns a campaign id. To confirm it worked, read get_campaign_logs: each visit logs "Referrer seen by the target: <url>" and the run ends with "Referrer check: N of M visit(s) reached the target with a social referrer".',
     inputSchema: S.referralShape, annotations: VISITS_WEB,
   }, (a) => startCampaign('referral', a));
 
@@ -468,7 +468,7 @@ function registerTools(server, ctx) {
   // ═════════════════════════════ Libraries (User Agents, Resolutions) ═════════════════════
   tool('list_user_agents', {
     title: 'User Agent library',
-    description: 'The built-in User Agent library (the User Agents page): real browser/OS User-Agent strings. Pass chosen strings as "userAgents" to a start_* tool (with uaMode "rotate" to alternate).',
+    description: 'The built-in User Agent library (the User Agents page): real browser/OS User-Agent strings. Pass chosen strings as "userAgents" to a start_* tool (with uaMode "rotate" to alternate; uaRotation "sequential" for in-order, uaRotateEvery to change only every N sessions).',
     inputSchema: {
       category: z.enum(['desktop', 'mobile']).optional(),
       browser: z.string().max(40).optional().describe('e.g. Chrome, Firefox, Safari, Edge.'),

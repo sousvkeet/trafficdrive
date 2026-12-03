@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NGF NOMI TOOLS - TrafficDrive v3.0.4 (FREE SOFTWARE)</title>
+<title>NGF NOMI TOOLS - TrafficDrive</title>
 <link rel="icon" type="image/png" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -96,10 +96,10 @@ body{font-family:var(--font);background:var(--bg);color:var(--t1);display:flex;h
 <button class="sb-toggle" onclick="toggleSb()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
 <div class="sb-overlay" onclick="toggleSb()"></div>
 <aside class="sb">
-  <div class="sb-logo"><div class="sb-icon"><img src="logo.png" alt="NGF NOMI TOOLS" style="width:100%;height:100%;border-radius:14px;object-fit:cover"></div><div><div class="sb-name">NGF NOMI TOOLS</div><div class="sb-ver">v3.0.4 (FREE)</div></div></div>
+  <div class="sb-logo"><div class="sb-icon"><img src="logo.png" alt="NGF NOMI TOOLS" style="width:100%;height:100%;border-radius:14px;object-fit:cover"></div><div><div class="sb-name">NGF NOMI TOOLS</div><div class="sb-ver" id="appVersion">&nbsp;</div></div></div>
   <nav class="sb-nav">
     <div class="ni active" onclick="goPage('dashboard',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span data-i18n="nav_dashboard">Dashboard</span></div>
-    <div class="ni" onclick="goPage('campaigns',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18M3 9h18M3 15h18M3 21h18"/></svg><span data-i18n="nav_campaigns">Campaigns</span><span class="ni-badge" id="campBadge">3</span></div>
+    <div class="ni" onclick="goPage('campaigns',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18M3 9h18M3 15h18M3 21h18"/></svg><span data-i18n="nav_campaigns">Campaigns</span><span class="ni-badge" id="campBadge">0</span></div>
     <div class="ni" onclick="goPage('proxies',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg><span data-i18n="nav_proxies">Proxies</span></div>
     <div class="ni" onclick="goPage('settings',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span data-i18n="nav_settings">Settings</span></div>
     <div class="ni" onclick="goPage('automation',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 13l3 3 7-7"/><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/></svg><span data-i18n="nav_scroll_system">Scroll System</span></div>
@@ -223,17 +223,15 @@ body{font-family:var(--font);background:var(--bg);color:var(--t1);display:flex;h
 
   <div class="page" id="pg-campaigns"><div class="scroll">
     <div class="stats4">
-      <div class="scard"><div class="scard-val" style="color:var(--pl)">3</div><div class="scard-lbl" data-i18n="total_campaigns">Total Campaigns</div><div class="scard-sub"><span class="up">↑ 1</span> <span data-i18n="this_week">this week</span></div></div>
-      <div class="scard"><div class="scard-val" style="color:var(--grn)">1</div><div class="scard-lbl" data-i18n="active_now">Active Now</div><div class="scard-sub up" data-i18n="running">Running</div></div>
-      <div class="scard"><div class="scard-val" style="color:var(--ylw)">18,420</div><div class="scard-lbl" data-i18n="total_sessions">Total Sessions</div><div class="scard-sub"><span class="up">↑ 4.2%</span> <span data-i18n="vs_last_week">vs last week</span></div></div>
-      <div class="scard"><div class="scard-val" style="color:var(--blu)">94,310</div><div class="scard-lbl" data-i18n="total_visits">Total Visits</div><div class="scard-sub"><span class="up">↑ 7.1%</span> <span data-i18n="vs_last_week">vs last week</span></div></div>
+      <div class="scard"><div class="scard-val" style="color:var(--pl)" id="campStatTotal">0</div><div class="scard-lbl" data-i18n="total_campaigns">Total Campaigns</div><div class="scard-sub" data-i18n="stat_saved">Saved</div></div>
+      <div class="scard"><div class="scard-val" style="color:var(--grn)" id="campStatActive">0</div><div class="scard-lbl" data-i18n="active_now">Active Now</div><div class="scard-sub up" data-i18n="running">Running</div></div>
+      <div class="scard"><div class="scard-val" style="color:var(--ylw)" id="campStatSessions">0</div><div class="scard-lbl" data-i18n="total_sessions">Total Sessions</div><div class="scard-sub" data-i18n="stat_all_time">All time</div></div>
+      <div class="scard"><div class="scard-val" style="color:var(--blu)" id="campStatVisits">0</div><div class="scard-lbl" data-i18n="total_visits">Total Visits</div><div class="scard-sub" data-i18n="stat_all_time">All time</div></div>
     </div>
     <div class="card">
       <div class="ch"><div class="ci p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18M3 9h18M3 15h18M3 21h18"/></svg></div><span class="ct" data-i18n="all_campaigns">All Campaigns</span><div class="ch-right"><button class="btn btn-p" onclick="newCampaign()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="new_campaign">New Campaign</span></button></div></div>
+      <div class="hint" id="campEmpty" style="padding:22px;text-align:center" data-i18n="camp_empty">No campaigns yet. Click "New Campaign" to save one — it shows its real run history here.</div>
       <div class="cb" id="campList">
-        <div class="camp-card" data-demo="1" data-mode="organic" data-keywords="ecommerce,online shopping,buy products" data-sessions="1000"><div class="camp-icon" style="background:var(--pdim)">🛒</div><div class="camp-info"><div class="camp-name">Ecommerce Store Boost</div><div class="camp-url">https://mystore.com — Organic Search</div></div><div class="camp-stats"><div class="cstat"><div class="cstat-val" style="color:var(--grn)">8,240</div><div class="cstat-lbl" data-i18n="sessions">Sessions</div></div><div class="cstat"><div class="cstat-val" style="color:var(--pl)">41,200</div><div class="cstat-lbl" data-i18n="visits">Visits</div></div></div><div class="camp-actions"><span class="badge ok">● <span data-i18n="active">Active</span></span><button class="btn btn-g" onclick="runCampaign(this)" style="margin-left:8px;padding:6px 10px;font-size:11px"><svg viewBox="0 0 24 24" fill="currentColor" style="width:12px;height:12px"><polygon points="5 3 19 12 5 21 5 3"/></svg><span data-i18n="run">Run</span></button><button class="btn btn-danger" onclick="deleteCampaign(this)" style="margin-left:8px;padding:6px 10px;font-size:11px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg><span data-i18n="delete">Delete</span></button></div></div>
-        <div class="camp-card" data-demo="1" data-mode="gmaps" data-keywords="" data-sessions="1000"><div class="camp-icon" style="background:var(--bludim)">📍</div><div class="camp-info"><div class="camp-name">Local Restaurant Maps</div><div class="camp-url">https://joesburgers.com — Google Maps</div></div><div class="camp-stats"><div class="cstat"><div class="cstat-val" style="color:var(--ylw)">5,180</div><div class="cstat-lbl" data-i18n="sessions">Sessions</div></div><div class="cstat"><div class="cstat-val" style="color:var(--pl)">28,710</div><div class="cstat-lbl" data-i18n="visits">Visits</div></div></div><div class="camp-actions"><span class="badge check">● <span data-i18n="paused">Paused</span></span><button class="btn btn-g" onclick="runCampaign(this)" style="margin-left:8px;padding:6px 10px;font-size:11px"><svg viewBox="0 0 24 24" fill="currentColor" style="width:12px;height:12px"><polygon points="5 3 19 12 5 21 5 3"/></svg><span data-i18n="run">Run</span></button><button class="btn btn-danger" onclick="deleteCampaign(this)" style="margin-left:8px;padding:6px 10px;font-size:11px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg><span data-i18n="delete">Delete</span></button></div></div>
-        <div class="camp-card" data-demo="1" data-mode="referral" data-keywords="" data-sessions="1000"><div class="camp-icon" style="background:var(--grndim)">🔗</div><div class="camp-info"><div class="camp-name">Blog Referral Drive</div><div class="camp-url">https://myblog.io — Referral Traffic</div></div><div class="camp-stats"><div class="cstat"><div class="cstat-val" style="color:var(--t2)">5,000</div><div class="cstat-lbl" data-i18n="sessions">Sessions</div></div><div class="cstat"><div class="cstat-val" style="color:var(--pl)">24,400</div><div class="cstat-lbl" data-i18n="visits">Visits</div></div></div><div class="camp-actions"><span class="badge dead">● <span data-i18n="stopped">Stopped</span></span><button class="btn btn-g" onclick="runCampaign(this)" style="margin-left:8px;padding:6px 10px;font-size:11px"><svg viewBox="0 0 24 24" fill="currentColor" style="width:12px;height:12px"><polygon points="5 3 19 12 5 21 5 3"/></svg><span data-i18n="run">Run</span></button><button class="btn btn-danger" onclick="deleteCampaign(this)" style="margin-left:8px;padding:6px 10px;font-size:11px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg><span data-i18n="delete">Delete</span></button></div></div>
       </div>
     </div>
     <div class="card" id="newCampForm" style="display:none;margin-top:14px">
@@ -356,12 +354,12 @@ body{font-family:var(--font);background:var(--bg);color:var(--t1);display:flex;h
       <div class="card">
         <div class="ch"><div class="ci p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></div><span class="ct" data-i18n="general_settings">General Settings</span></div>
         <div class="cb">
-          <div class="frow"><div class="f"><label class="fl" data-i18n="app_language">Application Language</label><select id="appLanguage" onchange="changeLanguage(this.value)"><option>English</option><option>Urdu</option><option>Arabic</option><option>Spanish</option><option>Indonesian</option><option>Chinese</option></select></div><div class="f"><label class="fl" data-i18n="timezone">Timezone</label><select><option>UTC+0</option><option>UTC+5 (Pakistan)</option><option>UTC-5 (EST)</option><option>UTC+8 (SGT)</option></select></div></div>
+          <div class="frow"><div class="f"><label class="fl" data-i18n="app_language">Application Language</label><select id="appLanguage" onchange="changeLanguage(this.value)"><option>English</option><option>Urdu</option><option>Arabic</option><option>Spanish</option><option>Indonesian</option><option>Chinese</option></select></div><div class="f"><label class="fl" data-i18n="timezone">Browser timezone</label><select id="prefTimezone" data-pref="timezone"><option value="">This computer's timezone</option><option value="UTC">UTC</option><option value="Europe/London">London</option><option value="Europe/Paris">Paris / Berlin</option><option value="Europe/Istanbul">Istanbul</option><option value="Asia/Dubai">Dubai</option><option value="Asia/Karachi">Karachi (Pakistan)</option><option value="Asia/Kolkata">India</option><option value="Asia/Dhaka">Dhaka</option><option value="Asia/Jakarta">Jakarta</option><option value="Asia/Singapore">Singapore</option><option value="Asia/Shanghai">China</option><option value="Asia/Tokyo">Tokyo</option><option value="Australia/Sydney">Sydney</option><option value="America/New_York">New York (Eastern)</option><option value="America/Chicago">Chicago (Central)</option><option value="America/Denver">Denver (Mountain)</option><option value="America/Los_Angeles">Los Angeles (Pacific)</option><option value="America/Sao_Paulo">São Paulo</option><option value="Africa/Cairo">Cairo</option><option value="Africa/Lagos">Lagos</option></select><div class="hint" data-i18n="hint_timezone">* The timezone websites see from the browser. Match it to your proxy's country.</div></div></div>
           <div class="sec-title" data-i18n="app_behavior">Application Behavior</div>
-          <div class="trow"><span class="tlbl" data-i18n="auto_start_boot">Auto-start on system boot</span><div class="tog" onclick="tog(this)"><div class="tog-k"></div></div></div>
-          <div class="trow"><span class="tlbl" data-i18n="minimize_tray">Minimize to tray on close</span><div class="tog on" onclick="tog(this)"><div class="tog-k"></div></div></div>
-          <div class="trow"><span class="tlbl" data-i18n="show_notifications">Show desktop notifications</span><div class="tog on" onclick="tog(this)"><div class="tog-k"></div></div></div>
-          <div class="trow"><span class="tlbl" data-i18n="autosave_config">Auto-save campaign config</span><div class="tog on" onclick="tog(this)"><div class="tog-k"></div></div></div>
+            <div class="trow"><span class="tlbl" data-i18n="auto_start_boot">Auto-start on system boot</span><div class="tog" id="pref-autoStart" data-pref="autoStart" role="switch" aria-checked="false" onclick="tog(this)"><div class="tog-k"></div></div></div>
+            <div class="trow"><span class="tlbl" data-i18n="minimize_tray">Minimize to tray on close</span><div class="tog" id="pref-minimizeToTray" data-pref="minimizeToTray" role="switch" aria-checked="false" onclick="tog(this)"><div class="tog-k"></div></div></div>
+            <div class="trow"><span class="tlbl" data-i18n="autosave_config">Auto-save campaign config</span><div class="tog" id="pref-autoSaveConfig" data-pref="autoSaveConfig" role="switch" aria-checked="false" onclick="tog(this)"><div class="tog-k"></div></div></div>
+            <div class="hint" data-i18n="hint_desktop_only">* Start with the computer and the tray icon apply to the installed desktop app.</div>
         </div>
       </div>
     </div>
@@ -369,14 +367,13 @@ body{font-family:var(--font);background:var(--bg);color:var(--t1);display:flex;h
       <div class="card">
         <div class="ch"><div class="ci b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div><span class="ct" data-i18n="browser_settings">Browser Settings</span></div>
         <div class="cb">
-          <div class="frow"><div class="f"><label class="fl" data-i18n="browser_engine">Browser Engine</label><select id="browserEngineSelect" onchange="onBrowserEngineChange()"><option value="chromium" data-i18n="opt_chromium">Chromium (Bundled)</option><option value="edge" data-i18n="opt_edge">Microsoft Edge</option><option value="chrome" data-i18n="opt_chrome">Google Chrome</option><option value="custom" data-i18n="opt_custom_path">Custom Path</option></select></div><div class="f" id="customBrowserPathField" style="display:none"><label class="fl" data-i18n="custom_browser_path">Custom Browser Path</label><input type="text" id="customBrowserPath" placeholder="C:\path\to\browser.exe" data-i18n-ph="ph_custom_browser"></div><div class="f"><label class="fl" data-i18n="headless_mode_label">Headless Mode</label><select id="headlessModeSelect"><option data-i18n="opt_vis_debug" value="visible">Visible (Debug Mode)</option><option data-i18n="opt_headless" value="headless">Headless (Faster)</option></select></div></div>
-          <div class="f"><label class="fl" data-i18n="window_resolution">Window Resolution</label><div class="frow"><div class="f"><input type="number" value="1920" placeholder="Width" data-i18n-ph="ph_width"></div><div class="f"><input type="number" value="1080" placeholder="Height" data-i18n-ph="ph_height"></div></div></div>
+          <div class="frow"><div class="f"><label class="fl" data-i18n="browser_engine">Browser Engine</label><select id="browserEngineSelect" onchange="onBrowserEngineChange()"><option value="chromium" data-i18n="opt_chromium">Chromium (Bundled)</option><option value="edge" data-i18n="opt_edge">Microsoft Edge</option><option value="chrome" data-i18n="opt_chrome">Google Chrome</option><option value="custom" data-i18n="opt_custom_path">Custom Path</option></select></div><div class="f" id="customBrowserPathField" style="display:none"><label class="fl" data-i18n="custom_browser_path">Custom Browser Path</label><input type="text" id="customBrowserPath" placeholder="C:\path\to\browser.exe" data-i18n-ph="ph_custom_browser"></div><div class="f"><label class="fl" data-i18n="headless_mode_label">Headless Mode</label><select id="headlessModeSelect" onchange="selHeadlessMode(this.value);this.value=curHeadlessMode"><option data-i18n="opt_vis_debug" value="visible">Visible (Debug Mode)</option><option data-i18n="opt_headless" value="headless">Headless (Faster)</option></select></div></div>
+          <div class="hint" data-i18n="hint_resolution_page">* Window size and its rotation are set on the Screen Resolutions page.</div>
           <div class="sec-title" data-i18n="browser_behavior">Browser Behavior</div>
-          <div class="trow"><span class="tlbl" data-i18n="enable_js">Enable JavaScript execution</span><div class="tog on" onclick="tog(this)"><div class="tog-k"></div></div></div>
-          <div class="trow"><span class="tlbl" data-i18n="load_images">Load images</span><div class="tog" onclick="tog(this)"><div class="tog-k"></div></div></div>
-          <div class="trow"><span class="tlbl" data-i18n="enable_cookies">Enable cookies</span><div class="tog on" onclick="tog(this)"><div class="tog-k"></div></div></div>
-          <div class="trow"><span class="tlbl" data-i18n="block_ads">Block ads (Adblock)</span><div class="tog on" onclick="tog(this)"><div class="tog-k"></div></div></div>
-          <div class="trow"><span class="tlbl" data-i18n="randomize_viewport">Randomize viewport size</span><div class="tog on" onclick="tog(this)"><div class="tog-k"></div></div></div>
+            <div class="trow"><span class="tlbl" data-i18n="enable_js">Enable JavaScript execution</span><div class="tog" id="pref-javascript" data-pref="javascript" role="switch" aria-checked="false" onclick="tog(this)"><div class="tog-k"></div></div></div>
+            <div class="trow"><span class="tlbl" data-i18n="load_images">Load images</span><div class="tog" id="pref-loadImages" data-pref="loadImages" role="switch" aria-checked="false" onclick="tog(this)"><div class="tog-k"></div></div></div>
+            <div class="trow"><span class="tlbl" data-i18n="enable_cookies">Enable cookies</span><div class="tog" id="pref-cookies" data-pref="cookies" role="switch" aria-checked="false" onclick="tog(this)"><div class="tog-k"></div></div></div>
+            <div class="trow"><span class="tlbl" data-i18n="block_ads">Block ads (Adblock)</span><div class="tog" id="pref-blockAds" data-pref="blockAds" role="switch" aria-checked="false" onclick="tog(this)"><div class="tog-k"></div></div></div>
         </div>
       </div>
     </div>
@@ -384,14 +381,13 @@ body{font-family:var(--font);background:var(--bg);color:var(--t1);display:flex;h
       <div class="card">
         <div class="ch"><div class="ci p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></div><span class="ct" data-i18n="traffic_settings_label">Traffic Settings</span></div>
         <div class="cb">
-          <div class="frow"><div class="f"><label class="fl" data-i18n="default_sessions">Default Sessions</label><input type="number" value="1000"></div><div class="f"><label class="fl" data-i18n="default_pages">Default Pages/Session</label><input type="number" value="5"></div></div>
-          <div class="frow"><div class="f"><label class="fl" data-i18n="min_delay">Min Delay (s)</label><input type="number" value="3"></div><div class="f"><label class="fl" data-i18n="max_delay">Max Delay (s)</label><input type="number" value="7"></div></div>
-          <div class="f"><label class="fl" data-i18n="visit_order">Visit Order</label><select><option data-i18n="opt_sequential">Sequential (One by One)</option><option data-i18n="opt_shuffle">Shuffle URLs</option><option data-i18n="opt_random">Random</option></select></div>
+          <div class="frow"><div class="f"><label class="fl" data-i18n="default_sessions">Default Sessions</label><input type="number" id="prefDefaultSessions" data-pref="defaultSessions" value="1000" min="1" max="100000"></div><div class="f"><label class="fl" data-i18n="default_pages">Default Pages/Session</label><input type="number" id="prefDefaultPages" data-pref="defaultPages" value="5" min="1" max="100"></div></div>
+          <div class="frow"><div class="f"><label class="fl" data-i18n="min_delay">Min Delay (s)</label><input type="number" id="prefDelayMin" data-pref="delayMin" value="3" min="0" max="3600"></div><div class="f"><label class="fl" data-i18n="max_delay">Max Delay (s)</label><input type="number" id="prefDelayMax" data-pref="delayMax" value="7" min="0" max="3600"></div></div>
+          <div class="f"><label class="fl" data-i18n="keyword_order">Keyword order</label><select id="prefVisitOrder" data-pref="visitOrder"><option data-i18n="opt_sequential" value="sequential">Sequential (One by One)</option><option data-i18n="opt_shuffle" value="shuffle">Shuffle (each once per round)</option><option data-i18n="opt_random" value="random">Random</option></select><div class="hint" data-i18n="hint_keyword_order">* Organic Search: which keyword each session searches for.</div></div>
           <div class="sec-title" data-i18n="traffic_behavior">Traffic Behavior</div>
-          <div class="trow"><span class="tlbl" data-i18n="rotate_sources">Rotate traffic sources</span><div class="tog on" onclick="tog(this)"><div class="tog-k"></div></div></div>
-          <div class="trow"><span class="tlbl" data-i18n="simulate_scroll">Simulate scroll behavior</span><div class="tog on" onclick="tog(this)"><div class="tog-k"></div></div></div>
-          <div class="trow"><span class="tlbl" data-i18n="simulate_mouse">Simulate mouse movement</span><div class="tog on" onclick="tog(this)"><div class="tog-k"></div></div></div>
-          <div class="trow"><span class="tlbl" data-i18n="wait_after_task">Wait after task completion</span><div class="tog" onclick="tog(this)"><div class="tog-k"></div></div></div>
+            <div class="trow"><span class="tlbl" data-i18n="rotate_sources">Rotate traffic sources</span><div class="tog" id="pref-rotateSources" data-pref="rotateSources" role="switch" aria-checked="false" onclick="tog(this)"><div class="tog-k"></div></div></div>
+            <div class="trow"><span class="tlbl" data-i18n="simulate_mouse">Simulate mouse movement</span><div class="tog" id="pref-simulateMouse" data-pref="simulateMouse" role="switch" aria-checked="false" onclick="tog(this)"><div class="tog-k"></div></div></div>
+          <div class="hint" data-i18n="hint_rotate_sources">* Rotate traffic sources: Referral Traffic takes the platforms in turn instead of at random. Scrolling is set on the Scroll System page.</div>
         </div>
       </div>
     </div>
@@ -400,14 +396,13 @@ body{font-family:var(--font);background:var(--bg);color:var(--t1);display:flex;h
         <div class="ch"><div class="ci y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></div><span class="ct" data-i18n="notification_prefs">Notification Preferences</span></div>
         <div class="cb">
           <div class="sec-title" data-i18n="campaign_events">Campaign Events</div>
-          <div class="trow"><span class="tlbl" data-i18n="campaign_started">Campaign started</span><div class="tog on" onclick="tog(this)"><div class="tog-k"></div></div></div>
-          <div class="trow"><span class="tlbl" data-i18n="campaign_completed">Campaign completed</span><div class="tog on" onclick="tog(this)"><div class="tog-k"></div></div></div>
-          <div class="trow"><span class="tlbl" data-i18n="campaign_error">Campaign error / stopped</span><div class="tog on" onclick="tog(this)"><div class="tog-k"></div></div></div>
-          <div class="trow"><span class="tlbl" data-i18n="proxy_failure">Proxy failure alert</span><div class="tog" onclick="tog(this)"><div class="tog-k"></div></div></div>
+            <div class="trow"><span class="tlbl" data-i18n="campaign_started">Campaign started</span><div class="tog" id="pref-notifyStarted" data-pref="notifyStarted" role="switch" aria-checked="false" onclick="tog(this)"><div class="tog-k"></div></div></div>
+            <div class="trow"><span class="tlbl" data-i18n="campaign_completed">Campaign completed</span><div class="tog" id="pref-notifyCompleted" data-pref="notifyCompleted" role="switch" aria-checked="false" onclick="tog(this)"><div class="tog-k"></div></div></div>
+            <div class="trow"><span class="tlbl" data-i18n="campaign_error">Campaign error / stopped</span><div class="tog" id="pref-notifyError" data-pref="notifyError" role="switch" aria-checked="false" onclick="tog(this)"><div class="tog-k"></div></div></div>
+            <div class="trow"><span class="tlbl" data-i18n="proxy_failure">Proxy failure alert</span><div class="tog" id="pref-notifyProxyFailure" data-pref="notifyProxyFailure" role="switch" aria-checked="false" onclick="tog(this)"><div class="tog-k"></div></div></div>
           <div class="sec-title" data-i18n="delivery_method">Delivery Method</div>
-          <div class="trow"><span class="tlbl" data-i18n="desktop_notifications">Desktop notifications</span><div class="tog on" onclick="tog(this)"><div class="tog-k"></div></div></div>
-          <div class="trow"><span class="tlbl" data-i18n="email_notifications">Email notifications</span><div class="tog" onclick="tog(this)"><div class="tog-k"></div></div></div>
-          <div class="f"><label class="fl" data-i18n="notification_email">Notification Email</label><input type="email" placeholder="you@example.com" data-i18n-ph="ph_email"></div>
+            <div class="trow"><span class="tlbl" data-i18n="desktop_notifications">Desktop notifications</span><div class="tog" id="pref-desktopNotifications" data-pref="desktopNotifications" role="switch" aria-checked="false" onclick="tog(this)"><div class="tog-k"></div></div></div>
+          <div class="hint" data-i18n="hint_notifications_master">* "Desktop notifications" is the master switch: with it off, nothing below is shown.</div>
         </div>
       </div>
     </div>
@@ -415,11 +410,11 @@ body{font-family:var(--font);background:var(--bg);color:var(--t1);display:flex;h
       <div class="card">
         <div class="ch"><div class="ci r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><span class="ct" data-i18n="advanced_settings">Advanced Settings</span></div>
         <div class="cb">
-          <div class="frow"><div class="f"><label class="fl" data-i18n="max_concurrent">Max Concurrent Sessions</label><input type="number" value="10"></div><div class="f"><label class="fl" data-i18n="request_timeout">Request Timeout (s)</label><input type="number" value="30"></div></div>
-          <div class="frow"><div class="f"><label class="fl" data-i18n="log_level">Log Level</label><select><option data-i18n="opt_info_default">INFO (Default)</option><option data-i18n="opt_debug_verbose">DEBUG (Verbose)</option><option data-i18n="opt_error_minimal">ERROR (Minimal)</option></select></div><div class="f"><label class="fl" data-i18n="max_log_size">Max Log File Size (MB)</label><input type="number" value="50"></div></div>
+          <div class="frow"><div class="f"><label class="fl" data-i18n="max_concurrent">Max Concurrent Sessions</label><input type="number" id="prefMaxConcurrent" data-pref="maxConcurrent" value="50" min="1" max="50"></div></div>
+          <div class="frow"><div class="f"><label class="fl" data-i18n="log_level">Log Level</label><select id="prefLogLevel" data-pref="logLevel"><option data-i18n="opt_info_default" value="info">INFO (Default)</option><option data-i18n="opt_warn_level" value="warn">WARNING (Warnings and errors)</option><option data-i18n="opt_error_minimal" value="error">ERROR (Errors only)</option></select></div></div>
           <div class="div"></div>
           <div class="sec-title" data-i18n="danger_zone">Danger Zone</div>
-          <div style="display:flex;gap:10px;align-items:center"><span style="font-size:13px;color:var(--t2)" data-i18n="reset_desc">This will reset everything to factory defaults.</span><button class="btn btn-danger" onclick="if(confirm(t('confirm_reset'))){localStorage.clear();location.reload()}" data-i18n="reset_all">Reset All Settings</button></div>
+          <div style="display:flex;gap:10px;align-items:center"><span style="font-size:13px;color:var(--t2)" data-i18n="reset_desc">This will reset everything to factory defaults.</span><button class="btn btn-danger" onclick="resetAllSettings()" data-i18n="reset_all">Reset All Settings</button></div>
         </div>
       </div>
     </div>
@@ -646,8 +641,8 @@ body{font-family:var(--font);background:var(--bg);color:var(--t1);display:flex;h
       <div class="cb">
         <div class="trow"><span class="tlbl" data-i18n="ua_enable_auto_rotate">Enable Auto Rotate</span><div class="tog" id="uaAutoRotateToggle" onclick="toggleUaAutoRotate()"><div class="tog-k"></div></div></div>
         <div class="f" style="margin-top:10px"><label class="fl" data-i18n="ua_rotate_mode">Rotate Mode</label><select id="uaRotateMode"><option value="random" data-i18n="ua_randomly_choose">Randomly Choose</option><option value="sequential" data-i18n="ua_sequential_one">Sequential (One by One)</option></select></div>
-        <div class="f" style="margin-top:8px"><label class="fl" data-i18n="ua_rotate_per_thread">Rotate Per Thread Count</label><input type="number" id="uaRotateThreads" value="5" min="1" max="50"></div>
-        <div class="hint" data-i18n="ua_auto_rotate_hint">When Auto Rotate is ON, each thread will use a random user agent from your selected list.</div>
+        <div class="f" style="margin-top:8px"><label class="fl" data-i18n="ua_rotate_per_thread">Change user agent every (sessions)</label><input type="number" id="uaRotateThreads" value="5" min="1" max="50"></div>
+        <div class="hint" data-i18n="ua_auto_rotate_hint">When Auto Rotate is ON, user agents come from your selected list — in order or at random — and change every N sessions.</div>
         <div style="margin-top:10px"><button class="btn btn-g" onclick="testUaAutoRotate()" style="width:100%;justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span data-i18n="ua_test_auto_rotate">Test Auto Rotate (Preview)</span></button></div>
       </div>
     </div>
@@ -1000,7 +995,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--t1);display:flex;h
     <div class="card" style="margin-top:14px">
       <div class="cb" style="text-align:center">
         <div style="font-size:13px;font-weight:600;color:var(--t1)" data-i18n="version_info">NGF NOMI TOOLS</div>
-        <div style="font-size:12px;color:var(--t3);margin-top:6px"><span data-i18n="current_version">Version</span>: v3.0.4 &nbsp;|&nbsp; <span data-i18n="release_date">Released</span>: Oct 2024 &nbsp;|&nbsp; <span style="color:var(--grn);font-weight:700">FREE SOFTWARE</span></div>
+        <div style="font-size:12px;color:var(--t3);margin-top:6px"><span data-i18n="current_version">Version</span>: <span id="helpVersion">&hellip;</span> &nbsp;|&nbsp; <span style="color:var(--grn);font-weight:700">FREE SOFTWARE</span></div>
         <div style="font-size:11px;color:var(--pl);margin-top:8px;padding:8px;background:var(--pdim);border-radius:6px;border:1px solid rgba(124,58,237,.3)">
           Created by NGF NOMI · 100% FREE · No License Required
         </div>
@@ -1122,7 +1117,112 @@ function toggleSb(){document.querySelector('.sb').classList.toggle('open');docum
 function goPage(id,el){try{document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));document.getElementById('pg-'+id).classList.add('active');el.classList.add('active');const meta=pageMeta[id]||{title:id,sub:''};document.getElementById('pageTitle').textContent=meta.title;document.getElementById('pageSub').textContent=meta.sub;if(id==='proxies'){pxOpen();}if(id==='mcp'){loadMcpInfo();refreshMcpCampaigns();detectMcpAssistants(false);}if(window.innerWidth<=768){document.querySelector('.sb').classList.remove('open');document.querySelector('.sb-overlay').classList.remove('open');}}catch(err){console.error('[goPage] ERROR:',err.message);}}
 
 function updateThreadDisplay(){const threads=document.getElementById('numThreads').value;addLog('info',t('thread_count_updated')+': '+threads);}
-function tog(el){el.classList.toggle('on');}
+
+// ===========================================================================
+// SETTINGS (the Settings page) — every control here is saved to the backend (/api/settings) and DOES something:
+// browser switches and notifications apply to every campaign, the Traffic defaults fill the main form, the log level
+// filters the log, Auto-save gates the form memory. Controls are found by their data-pref attribute.
+// ===========================================================================
+window.tdPrefs=null;
+let pendingSavedCampaignId='';
+function getSavedCampaignRef(){const id=pendingSavedCampaignId;pendingSavedCampaignId='';return id?{savedCampaignId:id}:{};}
+function logLevelAllows(type){const lvl=(window.tdPrefs&&window.tdPrefs.logLevel)||'info';if(lvl==='error')return type==='error';if(lvl==='warn')return type==='error'||type==='warn';return true;}
+function collectPrefs(){
+  const p={};
+  document.querySelectorAll('[data-pref]').forEach(el=>{
+    const key=el.getAttribute('data-pref');
+    if(el.classList.contains('tog'))p[key]=el.classList.contains('on');
+    else if(el.type==='number')p[key]=el.value.trim()===''?NaN:Number(el.value);   // the backend validates and says what is wrong
+    else p[key]=el.value;
+  });
+  return p;
+}
+function applyPrefsToUi(p){
+  document.querySelectorAll('[data-pref]').forEach(el=>{
+    const key=el.getAttribute('data-pref');
+    if(!(key in p))return;
+    if(el.classList.contains('tog')){el.classList.toggle('on',!!p[key]);el.setAttribute('aria-checked',String(!!p[key]));}
+    else el.value=p[key];
+  });
+}
+// Settings → Traffic: the starting values of the main form — only where nothing was remembered from last time.
+function applyFormDefaults(p){
+  let saved={};try{saved=JSON.parse(localStorage.getItem('trafficdrive_form')||'{}');}catch(e){}
+  const set=(id,v)=>{const el=document.getElementById(id);if(el&&saved[id]===undefined)el.value=v;};
+  set('numSessions',p.defaultSessions);set('pagesSession',p.defaultPages);set('delayMin',p.delayMin);set('delayMax',p.delayMax);
+}
+async function loadPrefs(){
+  try{
+    const r=await apiFetch('http://localhost:3000/api/settings');
+    const d=await r.json();
+    if(!r.ok||!d.success)return;
+    window.tdPrefs=d.prefs;
+    applyPrefsToUi(d.prefs);
+    applyFormDefaults(d.prefs);
+    if(d.version){const v=document.getElementById('appVersion');if(v)v.textContent='v'+d.version+' (FREE)';const hv=document.getElementById('helpVersion');if(hv)hv.textContent='v'+d.version;document.title='NGF NOMI TOOLS - TrafficDrive v'+d.version;}
+    const hs=document.getElementById('headlessModeSelect');if(hs)hs.value=curHeadlessMode;
+    refreshCampaignSummary();
+  }catch(e){}
+}
+async function saveSettings(){
+  const lang=document.getElementById('appLanguage').value;
+  changeLanguage(lang);
+  const browserEngine=document.getElementById('browserEngineSelect').value;
+  const customPath=document.getElementById('customBrowserPath').value;
+  localStorage.setItem('browserEngine',browserEngine);
+  localStorage.setItem('customBrowserPath',customPath);
+  try{
+    const r=await apiFetch('http://localhost:3000/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefs:collectPrefs()})});
+    const d=await r.json();
+    if(!r.ok||!d.success)throw new Error(d.error||('HTTP '+r.status));
+    const before=window.tdPrefs||{};
+    window.tdPrefs=d.prefs;
+    if(d.prefs.autoSaveConfig===false)localStorage.removeItem('trafficdrive_form');
+    // a form field still holding the OLD default follows the new one
+    if(!isRunning){const follow=(id,o,n)=>{const el=document.getElementById(id);if(el&&String(el.value)===String(o))el.value=n;};follow('numSessions',before.defaultSessions,d.prefs.defaultSessions);follow('pagesSession',before.defaultPages,d.prefs.defaultPages);follow('delayMin',before.delayMin,d.prefs.delayMin);follow('delayMax',before.delayMax,d.prefs.delayMax);}
+    addLog('success',t('settings_saved'));
+    showSettingsPopup();
+  }catch(err){addLog('error',t('settings_save_failed')+': '+err.message);}
+}
+async function resetAllSettings(){
+  if(!confirm(t('confirm_reset')))return;
+  try{await apiFetch('http://localhost:3000/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({resetPrefs:true})});}catch(e){}
+  localStorage.clear();location.reload();
+}
+
+// Sidebar "System Status": the numbers come from the running campaign (the backend's live stats), not from nowhere.
+function fmtClock(sec){const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return [h,m,s].map(n=>String(n).padStart(2,'0')).join(':');}
+let uptimeStartMs=0;
+function startUptimeClock(){
+  if(upTimer)clearInterval(upTimer);
+  uptimeStartMs=Date.now();
+  const v=document.getElementById('sbVisits');if(v)v.textContent='0';
+  const tick=()=>{const el=document.getElementById('sbUp');if(el)el.textContent=fmtClock(Math.floor((Date.now()-uptimeStartMs)/1000));};
+  tick();upTimer=setInterval(tick,1000);
+}
+function updateLiveStats(data){
+  const st=data&&data.stats;if(!st)return;
+  const a=document.getElementById('sbSess');if(a)a.textContent=String(st.activeBrowsers||0);
+  const v=document.getElementById('sbVisits');if(v)v.textContent=String(st.completed||0);
+}
+
+// Campaigns page header + badge: real counts. Lifetime totals are kept by the backend (every finished run adds to them).
+async function refreshCampaignSummary(){
+  const cards=document.querySelectorAll('#campList .camp-card').length;
+  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=String(v);};
+  const empty=document.getElementById('campEmpty');if(empty)empty.style.display=cards?'none':'block';
+  set('campBadge',cards);set('campStatTotal',cards);
+  try{
+    const [pr,sr]=await Promise.all([apiFetch('http://localhost:3000/api/processes'),apiFetch('http://localhost:3000/api/settings')]);
+    const procs=(await pr.json()).processes||[];
+    set('campStatActive',procs.filter(p=>!TERMINAL_STATUSES.includes(p.status)).length);
+    const lt=(await sr.json()).lifetime||{};
+    set('campStatSessions',(lt.sessions||0).toLocaleString());set('campStatVisits',(lt.visits||0).toLocaleString());
+  }catch(e){}
+}
+setInterval(()=>{if(!document.hidden)refreshCampaignSummary();},10000);
+
+function tog(el){el.classList.toggle('on');if(el.hasAttribute('role'))el.setAttribute('aria-checked',el.classList.contains('on'));}
 function initTheme(){const isDark=localStorage.getItem('darkMode')!=='false';if(!isDark)document.body.classList.add('light-mode');const sw=document.querySelector('.sw');if(sw){if(isDark)sw.classList.add('on');else sw.classList.remove('on');}}
 function toggleTheme(){const isDark=!document.body.classList.contains('light-mode');document.body.classList.toggle('light-mode');const nowDark=!document.body.classList.contains('light-mode');localStorage.setItem('darkMode',nowDark);const sw=document.querySelector('.sw');if(sw){if(nowDark)sw.classList.add('on');else sw.classList.remove('on');}}
 
@@ -1167,7 +1267,7 @@ function selDev(dev){
     addLog('info',t('desktop_mode_log'));
   }
 }
-function selHeadlessMode(mode){if(isRunning)return;curHeadlessMode=mode;saveFormData();document.getElementById('dbVisible').classList.toggle('active',mode==='visible');document.getElementById('dbHeadless').classList.toggle('active',mode==='headless');addLog('info',t('browser_mode_log')+': '+(mode==='visible'?t('opt_vis_debug'):t('opt_headless')));}
+function selHeadlessMode(mode){if(isRunning)return;curHeadlessMode=mode;const hs=document.getElementById('headlessModeSelect');if(hs)hs.value=mode;saveFormData();document.getElementById('dbVisible').classList.toggle('active',mode==='visible');document.getElementById('dbHeadless').classList.toggle('active',mode==='headless');addLog('info',t('browser_mode_log')+': '+(mode==='visible'?t('opt_vis_debug'):t('opt_headless')));}
 
 let searchEngines={google:{name:'Google',url:'https://google.com',enabled:true},bing:{name:'Bing',url:'https://bing.com',enabled:true},yahoo:{name:'Yahoo',url:'https://yahoo.com',enabled:true}};
 function addCustomEngine(){const name=document.getElementById('customEngineName').value.trim();const url=document.getElementById('customEngineUrl').value.trim();if(!name||!url){addLog('error',t('enter_engine_name_url'));return;}const id=name.toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_-]/g,'')||('engine_'+Date.now());searchEngines[id]={name,url,enabled:true};const engineList=document.getElementById('engineList');const newEngine=document.createElement('div');newEngine.className='engine-item';newEngine.style.cssText='display:flex;align-items:center;gap:10px;padding:8px;background:var(--card2);border-radius:6px';newEngine.innerHTML=`<input type="checkbox" id="eng-${id}" checked style="margin:0"><label for="eng-${id}" style="flex:1;margin:0;font-size:13px">${escapeHtml(name)} (${escapeHtml(url)})</label><button class="btn btn-o" onclick="removeEngine('${id}')" style="padding:4px 8px;font-size:11px">${t('remove')}</button>`;engineList.appendChild(newEngine);document.getElementById('customEngineName').value='';document.getElementById('customEngineUrl').value='';updateEngineCount();persistCustomEngines();addLog('success',t('custom_engine_added')+': "'+name+'"');}
@@ -1181,7 +1281,7 @@ function selStab(i){document.querySelectorAll('.stab').forEach((t,j)=>t.classLis
 let sessionCount=0,visitCount=0,isRunning=false,isPaused=false,statusTimer=null,uptimeSec=0,upTimer=null;let logStats={total:0,ok:0,err:0,warn:0};
 function ts(){const n=new Date();return`[${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}]`;}
 const MAX_LOG_ROWS=3000;
-function addLog(type,msg){const tagMap={info:'INFO',success:'SUCCESS',error:'ERROR',warn:'WARNING'};const tag=tagMap[type]||'INFO';const cls=type==='success'?'success':type==='error'?'error':type==='warn'?'warn':'info';const row=`<div class="lr"><span class="lts">${ts()}</span><span class="ltag ${cls}">${tag}</span><span class="lmsg ${type==='success'||type==='error'||type==='warn'?cls:''}">${escapeHtml(msg)}</span></div>`;const dl=document.getElementById('dashLogs');dl.insertAdjacentHTML('beforeend',row);while(dl.childElementCount>MAX_LOG_ROWS)dl.firstElementChild.remove();dl.scrollTop=dl.scrollHeight;const fl=document.getElementById('fullLogs');fl.insertAdjacentHTML('beforeend',row);while(fl.childElementCount>MAX_LOG_ROWS)fl.firstElementChild.remove();fl.scrollTop=fl.scrollHeight;logStats.total++;if(type==='success')logStats.ok++;else if(type==='error')logStats.err++;else if(type==='warn')logStats.warn++;document.getElementById('log-total').textContent=logStats.total;document.getElementById('log-ok').textContent=logStats.ok;document.getElementById('log-err').textContent=logStats.err;document.getElementById('log-warn').textContent=logStats.warn;}
+function addLog(type,msg){if(!logLevelAllows(type))return;const tagMap={info:'INFO',success:'SUCCESS',error:'ERROR',warn:'WARNING'};const tag=tagMap[type]||'INFO';const cls=type==='success'?'success':type==='error'?'error':type==='warn'?'warn':'info';const row=`<div class="lr"><span class="lts">${ts()}</span><span class="ltag ${cls}">${tag}</span><span class="lmsg ${type==='success'||type==='error'||type==='warn'?cls:''}">${escapeHtml(msg)}</span></div>`;const dl=document.getElementById('dashLogs');dl.insertAdjacentHTML('beforeend',row);while(dl.childElementCount>MAX_LOG_ROWS)dl.firstElementChild.remove();dl.scrollTop=dl.scrollHeight;const fl=document.getElementById('fullLogs');fl.insertAdjacentHTML('beforeend',row);while(fl.childElementCount>MAX_LOG_ROWS)fl.firstElementChild.remove();fl.scrollTop=fl.scrollHeight;logStats.total++;if(type==='success')logStats.ok++;else if(type==='error')logStats.err++;else if(type==='warn')logStats.warn++;document.getElementById('log-total').textContent=logStats.total;document.getElementById('log-ok').textContent=logStats.ok;document.getElementById('log-err').textContent=logStats.err;document.getElementById('log-warn').textContent=logStats.warn;}
 function addSysLog(type,msg){addLog(type,msg);}
 
 function setStatus(s){const dot=document.getElementById('sbDot');dot.className='dot';const sbStat=document.getElementById('sbStat');if(s==='run'){sbStat.textContent=t('running_status');dot.classList.add('run');}else if(s==='pause'){sbStat.textContent=t('paused_status');dot.style.background='var(--ylw)';dot.style.boxShadow='0 0 5px var(--ylw)';dot.classList.add('run');}else if(s==='stop'){sbStat.textContent=t('stopped_status');dot.classList.add('stop');}else{sbStat.textContent=t('idle');dot.classList.add('idle');}}
@@ -1192,11 +1292,11 @@ let currentProcessId=null;let logPollingInterval=null;let autoLoopEnabled=false;
 let lastLogSeq=0;let logPollInFlight=false;
 const TERMINAL_STATUSES=['completed','stopped','failed','error'];
 function mapLogType(tp){const v=String(tp||'info').toLowerCase();if(v==='warn'||v==='warning')return 'warn';if(v==='error'||v==='err')return 'error';if(v==='success'||v==='ok')return 'success';return 'info';}
-function pollLogsOnce(){const pid=currentProcessId;if(!pid||logPollInFlight)return;logPollInFlight=true;apiFetch(`http://localhost:3000/api/logs/${encodeURIComponent(pid)}?since=${lastLogSeq}`).then(r=>r.json().then(data=>({status:r.status,data}))).then(({status,data})=>{if(pid!==currentProcessId)return;if(status===404){onCampaignFinished('missing');return;}if(Array.isArray(data.logs)){data.logs.forEach(l=>{if(typeof l.seq==='number'&&l.seq<=lastLogSeq)return;addLog(mapLogType(l.type),l.message||l.msg||'');});}if(typeof data.lastSeq==='number')lastLogSeq=data.lastSeq;if(TERMINAL_STATUSES.includes(data.status))onCampaignFinished(data.status,data.summary);}).catch(()=>{}).finally(()=>{logPollInFlight=false;});}
-function startLogPolling(){if(logPollingInterval)clearInterval(logPollingInterval);logPollingInterval=setInterval(pollLogsOnce,2000);}
+function pollLogsOnce(){const pid=currentProcessId;if(!pid||logPollInFlight)return;logPollInFlight=true;apiFetch(`http://localhost:3000/api/logs/${encodeURIComponent(pid)}?since=${lastLogSeq}`).then(r=>r.json().then(data=>({status:r.status,data}))).then(({status,data})=>{if(pid!==currentProcessId)return;if(status===404){onCampaignFinished('missing');return;}if(Array.isArray(data.logs)){data.logs.forEach(l=>{if(typeof l.seq==='number'&&l.seq<=lastLogSeq)return;addLog(mapLogType(l.type),l.message||l.msg||'');});}if(typeof data.lastSeq==='number')lastLogSeq=data.lastSeq;updateLiveStats(data);if(TERMINAL_STATUSES.includes(data.status))onCampaignFinished(data.status,data.summary);}).catch(()=>{}).finally(()=>{logPollInFlight=false;});}
+function startLogPolling(){if(logPollingInterval)clearInterval(logPollingInterval);logPollingInterval=setInterval(pollLogsOnce,2000);startUptimeClock();}
 // Called when the server reports the campaign has ended (or a start failed):
 // resets the UI so Start works again, and restarts it when Auto-Loop is on.
-function onCampaignFinished(status,summary){stopLogPolling();currentProcessId=null;isRunning=false;isPaused=false;if(upTimer){clearInterval(upTimer);upTimer=null;}setStatus(status==='completed'?'idle':'stop');updateActionButtons('stopped');enableFormFields(true);
+function onCampaignFinished(status,summary){stopLogPolling();currentProcessId=null;isRunning=false;isPaused=false;if(upTimer){clearInterval(upTimer);upTimer=null;}const sbs=document.getElementById('sbSess');if(sbs)sbs.textContent='0';refreshCampaignSummary();setTimeout(()=>{try{syncSavedCampaigns();}catch(e){}},500);   // cards pick up the visits this run addedsetStatus(status==='completed'?'idle':'stop');updateActionButtons('stopped');enableFormFields(true);
 if(status==='completed'){addLog('success','Campaign finished'+(summary?': '+(summary.completed||0)+' completed, '+(summary.failed||0)+' failed':'')+'.');}
 else if(status==='missing'){addLog('error','Campaign is no longer known to the backend (was the app restarted?).');}
 else if(status==='failed'||status==='error'){addLog('error','Campaign ended with an error — see the log above.');}
@@ -1228,13 +1328,13 @@ const uaData=getUaCampaignData();if(uaData.userAgents&&uaData.userAgents.length)
 const privData=getPrivacyData();if(privData.privacyFeatures.length){addLog('info',t('privacy_log')+': '+privData.privacyFeatures.length+' ('+privData.privacyLevel+')');}
 const vtData=getVisitTimeData();addLog('info',t('visit_time_log')+': '+t('vt_main_page')+' '+Math.round(vtData.visitTimeMs/1000)+'s, '+t('vt_internal_link')+' '+Math.round(vtData.internalLinkVisitTimeMs/1000)+'s');
 
-if(curMode==='organic'){const selectedEngine=document.getElementById('primaryEngine')?document.getElementById('primaryEngine').value:'google';const numThreads=parseInt(document.getElementById('numThreads').value)||5;const headless=curHeadlessMode==='headless';const firstKeyword=keywords.split('\n')[0].trim();const ilData=getInternalLinkData();const resData=getResolutionData();addLog('info',t('starting_organic'));if(internalLinksEnabled){addLog('info',t('il_links_log')+': '+ilData.internalLinkCount);}if(currentDevice==='mobile'){addLog('info',t('mobile_mode_log'));}apiFetch('http://localhost:3000/api/organic/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,keyword:keywords,engine:selectedEngine,customEngine:getCustomEngine(),threads:numThreads,sessions:parseInt(document.getElementById('numSessions').value)||1,headless,scrollLinkSystem:scrollLinkSystemEnabled,scrollMode:scrollSettings.scrollMode,scrollDirection:scrollSettings.scrollDirection,scrollDistance:scrollSettings.scrollDistance,scrollDuration:scrollSettings.scrollDuration,proxyWarmupMs:15000,...resData,proxies,...ilData,...uaData,...privData,...vtData,...getBrowserEngineData(),...getDelayData()})}).then(r=>r.json()).then(data=>{if(data.success){currentProcessId=data.processId;lastLogSeq=0;startLogPolling();addLog('success',t('organic_started'));}else{addLog('error',t('failed_start_organic')+': '+(data.error||'Unknown error'));onCampaignFinished('failed');}}).catch(err=>{addLog('error',t('api_connection_failed')+': '+err.message);onCampaignFinished('failed');});}
+if(curMode==='organic'){const selectedEngine=document.getElementById('primaryEngine')?document.getElementById('primaryEngine').value:'google';const numThreads=parseInt(document.getElementById('numThreads').value)||5;const headless=curHeadlessMode==='headless';const firstKeyword=keywords.split('\n')[0].trim();const ilData=getInternalLinkData();const resData=getResolutionData();addLog('info',t('starting_organic'));if(internalLinksEnabled){addLog('info',t('il_links_log')+': '+ilData.internalLinkCount);}if(currentDevice==='mobile'){addLog('info',t('mobile_mode_log'));}apiFetch('http://localhost:3000/api/organic/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...getSavedCampaignRef(),url,keyword:keywords,engine:selectedEngine,customEngine:getCustomEngine(),threads:numThreads,sessions:parseInt(document.getElementById('numSessions').value)||1,headless,scrollLinkSystem:scrollLinkSystemEnabled,scrollMode:scrollSettings.scrollMode,scrollDirection:scrollSettings.scrollDirection,scrollDistance:scrollSettings.scrollDistance,scrollDuration:scrollSettings.scrollDuration,proxyWarmupMs:15000,...resData,proxies,...ilData,...uaData,...privData,...vtData,...getBrowserEngineData(),...getDelayData()})}).then(r=>r.json()).then(data=>{if(data.success){currentProcessId=data.processId;lastLogSeq=0;startLogPolling();addLog('success',t('organic_started'));}else{addLog('error',t('failed_start_organic')+': '+(data.error||'Unknown error'));onCampaignFinished('failed');}}).catch(err=>{addLog('error',t('api_connection_failed')+': '+err.message);onCampaignFinished('failed');});}
 
-if(curMode==='direct'){const numThreads=parseInt(document.getElementById('numThreads').value)||5;const headless=curHeadlessMode==='headless';const ilData=getInternalLinkData();const resData=getResolutionData();addLog('info',t('starting_direct'));if(internalLinksEnabled){addLog('info',t('il_links_log')+': '+ilData.internalLinkCount);}if(currentDevice==='mobile'){addLog('info',t('mobile_mode_log'));}apiFetch('http://localhost:3000/api/direct/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,sessions:parseInt(document.getElementById('numSessions').value)||1,threads:numThreads,headless,scrollLinkSystem:scrollLinkSystemEnabled,scrollMode:scrollSettings.scrollMode,scrollDirection:scrollSettings.scrollDirection,scrollDistance:scrollSettings.scrollDistance,scrollDuration:scrollSettings.scrollDuration,...resData,proxies,...ilData,...uaData,...privData,...vtData,...getBrowserEngineData(),...getDelayData()})}).then(r=>r.json()).then(data=>{if(data.success){currentProcessId=data.processId;lastLogSeq=0;startLogPolling();addLog('success',t('direct_started'));}else{addLog('error',t('failed_start_direct')+': '+(data.error||'Unknown error'));onCampaignFinished('failed');}}).catch(err=>{addLog('error',t('api_connection_failed')+': '+err.message);onCampaignFinished('failed');});}
+if(curMode==='direct'){const numThreads=parseInt(document.getElementById('numThreads').value)||5;const headless=curHeadlessMode==='headless';const ilData=getInternalLinkData();const resData=getResolutionData();addLog('info',t('starting_direct'));if(internalLinksEnabled){addLog('info',t('il_links_log')+': '+ilData.internalLinkCount);}if(currentDevice==='mobile'){addLog('info',t('mobile_mode_log'));}apiFetch('http://localhost:3000/api/direct/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...getSavedCampaignRef(),url,sessions:parseInt(document.getElementById('numSessions').value)||1,threads:numThreads,headless,scrollLinkSystem:scrollLinkSystemEnabled,scrollMode:scrollSettings.scrollMode,scrollDirection:scrollSettings.scrollDirection,scrollDistance:scrollSettings.scrollDistance,scrollDuration:scrollSettings.scrollDuration,...resData,proxies,...ilData,...uaData,...privData,...vtData,...getBrowserEngineData(),...getDelayData()})}).then(r=>r.json()).then(data=>{if(data.success){currentProcessId=data.processId;lastLogSeq=0;startLogPolling();addLog('success',t('direct_started'));}else{addLog('error',t('failed_start_direct')+': '+(data.error||'Unknown error'));onCampaignFinished('failed');}}).catch(err=>{addLog('error',t('api_connection_failed')+': '+err.message);onCampaignFinished('failed');});}
 
-if(curMode==='referral'){const numThreads=parseInt(document.getElementById('numThreads').value)||5;const headless=curHeadlessMode==='headless';const refPlatformEl=document.getElementById('refPlatform');const refPlatform=refPlatformEl?refPlatformEl.value:'random';const ilData=getInternalLinkData();const resData=getResolutionData();addLog('info',t('starting_referral'));if(internalLinksEnabled){addLog('info',t('il_links_log')+': '+ilData.internalLinkCount);}if(currentDevice==='mobile'){addLog('info',t('mobile_mode_log'));}apiFetch('http://localhost:3000/api/referral/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,sessions:parseInt(document.getElementById('numSessions').value)||1,threads:numThreads,headless,platform:refPlatform,...getReferralData(),scrollLinkSystem:scrollLinkSystemEnabled,scrollMode:scrollSettings.scrollMode,scrollDirection:scrollSettings.scrollDirection,scrollDistance:scrollSettings.scrollDistance,scrollDuration:scrollSettings.scrollDuration,...resData,proxies,...ilData,...uaData,...privData,...vtData,...getBrowserEngineData(),...getDelayData()})}).then(r=>r.json()).then(data=>{if(data.success){currentProcessId=data.processId;lastLogSeq=0;startLogPolling();addLog('success',t('referral_started'));}else{addLog('error',t('failed_start_referral')+': '+(data.error||'Unknown error'));onCampaignFinished('failed');}}).catch(err=>{addLog('error',t('api_connection_failed')+': '+err.message);onCampaignFinished('failed');});}
+if(curMode==='referral'){const numThreads=parseInt(document.getElementById('numThreads').value)||5;const headless=curHeadlessMode==='headless';const refPlatformEl=document.getElementById('refPlatform');const refPlatform=refPlatformEl?refPlatformEl.value:'random';const ilData=getInternalLinkData();const resData=getResolutionData();addLog('info',t('starting_referral'));if(internalLinksEnabled){addLog('info',t('il_links_log')+': '+ilData.internalLinkCount);}if(currentDevice==='mobile'){addLog('info',t('mobile_mode_log'));}apiFetch('http://localhost:3000/api/referral/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...getSavedCampaignRef(),url,sessions:parseInt(document.getElementById('numSessions').value)||1,threads:numThreads,headless,platform:refPlatform,...getReferralData(),scrollLinkSystem:scrollLinkSystemEnabled,scrollMode:scrollSettings.scrollMode,scrollDirection:scrollSettings.scrollDirection,scrollDistance:scrollSettings.scrollDistance,scrollDuration:scrollSettings.scrollDuration,...resData,proxies,...ilData,...uaData,...privData,...vtData,...getBrowserEngineData(),...getDelayData()})}).then(r=>r.json()).then(data=>{if(data.success){currentProcessId=data.processId;lastLogSeq=0;startLogPolling();addLog('success',t('referral_started'));}else{addLog('error',t('failed_start_referral')+': '+(data.error||'Unknown error'));onCampaignFinished('failed');}}).catch(err=>{addLog('error',t('api_connection_failed')+': '+err.message);onCampaignFinished('failed');});}
 
-if(curMode==='gmaps'){const headless=curHeadlessMode==='headless';const resData=getResolutionData();const numThreads=parseInt(document.getElementById('numThreads').value)||1;const ilData=getInternalLinkData();const mapsLoadWaitMs=(parseInt(document.getElementById('mapsLoadWaitSec').value)||5)*1000;const searchResultWaitMs=(parseInt(document.getElementById('searchResultWaitSec').value)||5)*1000;const websiteLoadWaitMs=(parseInt(document.getElementById('websiteLoadWaitSec').value)||3)*1000;const typingDelayMs=parseInt(document.getElementById('typingDelayMs').value)||80;const stepRetryAttempts=parseInt(document.getElementById('stepRetryAttempts').value)||3;const stepRetryDelayMs=(parseInt(document.getElementById('stepRetryDelaySec').value)||3)*1000;addLog('info',t('starting_gmaps'));addLog('info',t('browser_visible_log'));addLog('info',t('maps_timing_log')+': Load='+mapsLoadWaitMs+'ms | Search='+searchResultWaitMs+'ms | WebLoad='+websiteLoadWaitMs+'ms | Type='+typingDelayMs+'ms');if(internalLinksEnabled){addLog('info',t('il_links_log')+': '+ilData.internalLinkCount);}if(proxies.length){addLog('info',t('proxies_bg_log')+': '+proxies.length);}apiFetch('http://localhost:3000/api/gmaps/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({restaurant,website:bizUrl,headless,sessions:parseInt(document.getElementById('numSessions').value)||1,threads:numThreads,scrollLinkSystem:scrollLinkSystemEnabled,scrollMode:scrollSettings.scrollMode,scrollDirection:scrollSettings.scrollDirection,scrollDistance:scrollSettings.scrollDistance,scrollDuration:scrollSettings.scrollDuration,proxyWarmupMs:15000,device:currentDevice||'desktop',viewportWidth:resData.viewportWidth||1280,viewportHeight:resData.viewportHeight||800,mapsLoadWaitMs,searchResultWaitMs,websiteLoadWaitMs,typingDelayMs,stepRetryAttempts,stepRetryDelayMs,proxies,...ilData,...uaData,...privData,...vtData,...getBrowserEngineData(),...getDelayData()})}).then(r=>r.json()).then(data=>{if(data.success){currentProcessId=data.processId;lastLogSeq=0;startLogPolling();addLog('success',t('gmaps_started'));}else{addLog('error',t('failed_start_gmaps')+': '+(data.error||'Unknown error'));onCampaignFinished('failed');}}).catch(err=>{addLog('error',t('api_connection_failed')+': '+err.message);onCampaignFinished('failed');});}}
+if(curMode==='gmaps'){const headless=curHeadlessMode==='headless';const resData=getResolutionData();const numThreads=parseInt(document.getElementById('numThreads').value)||1;const ilData=getInternalLinkData();const mapsLoadWaitMs=(parseInt(document.getElementById('mapsLoadWaitSec').value)||5)*1000;const searchResultWaitMs=(parseInt(document.getElementById('searchResultWaitSec').value)||5)*1000;const websiteLoadWaitMs=(parseInt(document.getElementById('websiteLoadWaitSec').value)||3)*1000;const typingDelayMs=parseInt(document.getElementById('typingDelayMs').value)||80;const stepRetryAttempts=parseInt(document.getElementById('stepRetryAttempts').value)||3;const stepRetryDelayMs=(parseInt(document.getElementById('stepRetryDelaySec').value)||3)*1000;addLog('info',t('starting_gmaps'));addLog('info',t('browser_visible_log'));addLog('info',t('maps_timing_log')+': Load='+mapsLoadWaitMs+'ms | Search='+searchResultWaitMs+'ms | WebLoad='+websiteLoadWaitMs+'ms | Type='+typingDelayMs+'ms');if(internalLinksEnabled){addLog('info',t('il_links_log')+': '+ilData.internalLinkCount);}if(proxies.length){addLog('info',t('proxies_bg_log')+': '+proxies.length);}apiFetch('http://localhost:3000/api/gmaps/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...getSavedCampaignRef(),restaurant,website:bizUrl,headless,sessions:parseInt(document.getElementById('numSessions').value)||1,threads:numThreads,scrollLinkSystem:scrollLinkSystemEnabled,scrollMode:scrollSettings.scrollMode,scrollDirection:scrollSettings.scrollDirection,scrollDistance:scrollSettings.scrollDistance,scrollDuration:scrollSettings.scrollDuration,proxyWarmupMs:15000,device:currentDevice||'desktop',viewportWidth:resData.viewportWidth||1280,viewportHeight:resData.viewportHeight||800,mapsLoadWaitMs,searchResultWaitMs,websiteLoadWaitMs,typingDelayMs,stepRetryAttempts,stepRetryDelayMs,proxies,...ilData,...uaData,...privData,...vtData,...getBrowserEngineData(),...getDelayData()})}).then(r=>r.json()).then(data=>{if(data.success){currentProcessId=data.processId;lastLogSeq=0;startLogPolling();addLog('success',t('gmaps_started'));}else{addLog('error',t('failed_start_gmaps')+': '+(data.error||'Unknown error'));onCampaignFinished('failed');}}).catch(err=>{addLog('error',t('api_connection_failed')+': '+err.message);onCampaignFinished('failed');});}}
 function stopCamp(){isRunning=false;isPaused=false;setStatus('stop');updateActionButtons('stopped');enableFormFields(true);if(upTimer){clearInterval(upTimer);upTimer=null;}stopLogPolling();// Disable auto-restart on server when user manually stops
 apiFetch('http://localhost:3000/api/autorestart/disable',{method:'POST'}).catch(()=>{});const toggle=document.getElementById('autoLoopToggle');if(toggle)toggle.checked=false;autoLoopEnabled=false;const statusEl=document.getElementById('autoLoopStatus');if(statusEl){statusEl.textContent=t('auto_loop_off');statusEl.style.color='var(--t3)';}if(currentProcessId){apiFetch(`http://localhost:3000/api/stop/${currentProcessId}`,{method:'POST'}).catch(()=>{});currentProcessId=null;}apiFetch('http://localhost:3000/api/stop-all',{method:'POST'}).then(r=>r.json()).then(data=>{if(data.success){addLog('success',t('all_browsers_closed'));}}).catch(()=>{});addLog('warn',t('campaign_stopped_log'));}
 
@@ -1266,6 +1366,7 @@ function runCampaign(btn){
   const sessionsTarget=card.getAttribute('data-sessions')||'1000';
   const category=card.getAttribute('data-category')||'business';
   const pureUrl=urlText.split(' — ')[0].trim();
+  pendingSavedCampaignId=card.getAttribute('data-id')||'';
   document.getElementById('websiteUrl').value=pureUrl;
   document.getElementById('keywords').value=keywords.includes('\n')?keywords:keywords.split(',').map(k=>k.trim()).filter(Boolean).join('\n');
   document.getElementById('numSessions').value=sessionsTarget;
@@ -1290,7 +1391,7 @@ function runCampaign(btn){
   addLog('info',t('loading_campaign')+': '+name+' — '+t('mode_label')+': '+mode+', URL: '+pureUrl);
   setTimeout(()=>{startCamp();},300);
 }
-function saveCampaign(){const name=document.getElementById('nc-name').value.trim();const url=document.getElementById('nc-url').value.trim();if(!name||!url){addLog('error',t('fill_campaign_name_url'));return;}const modeEl=document.getElementById('nc-mode');const modeText=modeEl.options[modeEl.selectedIndex].textContent;const modeVal=modeEl.selectedIndex===0?'organic':modeEl.selectedIndex===1?'direct':modeEl.selectedIndex===2?'referral':'gmaps';const sessions=document.getElementById('nc-sessions').value;const kw=document.getElementById('nc-kw').value;const catEl=document.getElementById('nc-category');const category=catEl?catEl.value:'business';const catText=catEl?catEl.options[catEl.selectedIndex].textContent:'Business';const catLogo=getCategoryLogo(category);const list=document.getElementById('campList');const card=document.createElement('div');card.className='camp-card';card.setAttribute('data-mode',modeVal);card.setAttribute('data-keywords',kw);card.setAttribute('data-sessions',sessions);card.setAttribute('data-category',category);card.innerHTML=`<div class="camp-icon" style="background:${catLogo.bg}">${catLogo.icon}</div><div class="camp-info"><div class="camp-name">${escapeHtml(name)}</div><div class="camp-url">${escapeHtml(url)} — ${escapeHtml(modeText)}</div><div class="camp-cat">${catText}</div></div><div class="camp-stats"><div class="cstat"><div class="cstat-val" style="color:var(--t2)">0</div><div class="cstat-lbl">${t('num_sessions')}</div></div><div class="cstat"><div class="cstat-val" style="color:var(--pl)">0</div><div class="cstat-lbl">${t('total_visits')}</div></div></div><div class="camp-actions"><span class="badge ok">● ${t('active')}</span><button class="btn btn-g" onclick="runCampaign(this)" style="margin-left:8px;padding:6px 10px;font-size:11px"><svg viewBox="0 0 24 24" fill="currentColor" style="width:12px;height:12px"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>${t('run')}</span></button><button class="btn btn-danger" onclick="deleteCampaign(this)" style="margin-left:8px;padding:6px 10px;font-size:11px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg><span>${t('delete_btn')}</span></button></div>`;list.appendChild(card);saveCampaigns();pushCampaignToBackend(card,{name,mode:modeVal,url,keywords:kw,sessions:parseInt(sessions,10)||1000,category});document.getElementById('campBadge').textContent=list.querySelectorAll('.camp-card').length;addLog('success',`Campaign "${name}" saved.`);hideNewCamp();}
+function saveCampaign(){const name=document.getElementById('nc-name').value.trim();const url=document.getElementById('nc-url').value.trim();if(!name||!url){addLog('error',t('fill_campaign_name_url'));return;}const modeEl=document.getElementById('nc-mode');const modeText=modeEl.options[modeEl.selectedIndex].textContent;const modeVal=modeEl.selectedIndex===0?'organic':modeEl.selectedIndex===1?'direct':modeEl.selectedIndex===2?'referral':'gmaps';const sessions=document.getElementById('nc-sessions').value;const kw=document.getElementById('nc-kw').value;const catEl=document.getElementById('nc-category');const category=catEl?catEl.value:'business';const catText=catEl?catEl.options[catEl.selectedIndex].textContent:'Business';const catLogo=getCategoryLogo(category);const list=document.getElementById('campList');const card=document.createElement('div');card.className='camp-card';card.setAttribute('data-mode',modeVal);card.setAttribute('data-keywords',kw);card.setAttribute('data-sessions',sessions);card.setAttribute('data-category',category);card.innerHTML=`<div class="camp-icon" style="background:${catLogo.bg}">${catLogo.icon}</div><div class="camp-info"><div class="camp-name">${escapeHtml(name)}</div><div class="camp-url">${escapeHtml(url)} — ${escapeHtml(modeText)}</div><div class="camp-cat">${catText}</div></div><div class="camp-stats"><div class="cstat"><div class="cstat-val" style="color:var(--t2)">${escapeHtml(String(parseInt(sessions,10)||0))}</div><div class="cstat-lbl">${t('num_sessions')}</div></div><div class="cstat"><div class="cstat-val" style="color:var(--pl)">0</div><div class="cstat-lbl">${t('total_visits')}</div></div></div><div class="camp-actions"><span class="badge ok">● ${t('active')}</span><button class="btn btn-g" onclick="runCampaign(this)" style="margin-left:8px;padding:6px 10px;font-size:11px"><svg viewBox="0 0 24 24" fill="currentColor" style="width:12px;height:12px"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>${t('run')}</span></button><button class="btn btn-danger" onclick="deleteCampaign(this)" style="margin-left:8px;padding:6px 10px;font-size:11px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg><span>${t('delete_btn')}</span></button></div>`;list.appendChild(card);saveCampaigns();pushCampaignToBackend(card,{name,mode:modeVal,url,keywords:kw,sessions:parseInt(sessions,10)||1000,category});document.getElementById('campBadge').textContent=list.querySelectorAll('.camp-card').length;addLog('success',`Campaign "${name}" saved.`);hideNewCamp();}
 
 // Category logo/icon mapping — each category gets a distinct icon + color
 // so campaigns are visually distinguishable in the list.
@@ -1565,7 +1666,6 @@ function pxOpen(){
   pxGet('/api/proxies/validate/status').then(d=>{px.job=d.job;pxRenderProgress();if(d.job&&d.job.status==='running'){px.watching=d.job.id;pxStartPoll();}}).catch(()=>{});
 }
 
-function saveSettings(){const lang=document.getElementById('appLanguage').value;changeLanguage(lang);const browserEngine=document.getElementById('browserEngineSelect').value;const customPath=document.getElementById('customBrowserPath').value;localStorage.setItem('browserEngine',browserEngine);localStorage.setItem('customBrowserPath',customPath);addLog('success',t('settings_saved'));showSettingsPopup();}
 function showSettingsPopup(){const popup=document.createElement('div');popup.style.cssText='position:fixed;top:20px;right:20px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;padding:16px 24px;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.3);z-index:99999;font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px;animation:slideInRight 0.3s ease;max-width:360px;';popup.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>'+t('settings_updated')+'</span>';document.body.appendChild(popup);setTimeout(()=>{popup.style.animation='slideOutRight 0.3s ease forwards';setTimeout(()=>popup.remove(),300);},3000);}
 function onBrowserEngineChange(){const sel=document.getElementById('browserEngineSelect');const customField=document.getElementById('customBrowserPathField');if(sel.value==='custom'){customField.style.display='block';}else{customField.style.display='none';}detectBrowsers();}
 function detectBrowsers(){apiFetch('http://localhost:3000/api/browsers/detect').then(r=>r.json()).then(data=>{if(data.success&&data.browsers){window.detectedBrowsers=data.browsers;if(data.customBrowsers)window.customBrowsersList=data.customBrowsers;const sel=document.getElementById('browserEngineSelect');if(sel){const currentVal=sel.value;const baseIds=['chromium','edge','chrome','custom'];data.browsers.forEach(b=>{if(baseIds.includes(b.id)){const opt=sel.querySelector('option[value="'+b.id+'"]');if(opt){opt.textContent=b.name+(b.path?' ✓':'');}}else{let opt=sel.querySelector('option[value="'+b.id+'"]');if(!opt){opt=document.createElement('option');opt.value=b.id;const customOpt=sel.querySelector('option[value="custom"]');if(customOpt)sel.insertBefore(opt,customOpt);else sel.appendChild(opt);}opt.textContent=b.name+(b.path?' ✓':'');}});sel.value=currentVal;}buildBrowserGrid();}}).catch(()=>{});}
@@ -1722,7 +1822,7 @@ async function loadCurrentResolution(){
   }catch(error){}
 }
 
-document.addEventListener('DOMContentLoaded',async()=>{initTheme();initLanguage();loadFormData();loadCampaigns();scrollLinkSystemEnabled=true;const sst=document.getElementById('scrollSystemToggle');if(sst)sst.classList.add('on');const sstx=document.getElementById('scrollStatusText');if(sstx){sstx.textContent=t('system_on');sstx.style.color='var(--grn)';}loadCurrentResolution();loadBrowserEngineSettings();try{const savedDevice=localStorage.getItem('deviceMode');if(savedDevice==='mobile'||savedDevice==='desktop'){selDev(savedDevice);}}catch(e){}await loadUserAgents();try{const savedUa=localStorage.getItem('selectedUaStrings');if(savedUa){const strs=JSON.parse(savedUa);strs.forEach(s=>{const el=document.querySelector(`[data-ua-string="${encodeURIComponent(s)}"]`);if(el)el.classList.add('active');});updateUaCount();}}catch(e){}setupAutoSave();saveCampaigns();});
+document.addEventListener('DOMContentLoaded',async()=>{initTheme();initLanguage();loadFormData();loadPrefs();loadCampaigns();scrollLinkSystemEnabled=true;const sst=document.getElementById('scrollSystemToggle');if(sst)sst.classList.add('on');const sstx=document.getElementById('scrollStatusText');if(sstx){sstx.textContent=t('system_on');sstx.style.color='var(--grn)';}loadCurrentResolution();loadBrowserEngineSettings();try{const savedDevice=localStorage.getItem('deviceMode');if(savedDevice==='mobile'||savedDevice==='desktop'){selDev(savedDevice);}}catch(e){}await loadUserAgents();try{const savedUa=localStorage.getItem('selectedUaStrings');if(savedUa){const strs=JSON.parse(savedUa);strs.forEach(s=>{const el=document.querySelector(`[data-ua-string="${encodeURIComponent(s)}"]`);if(el)el.classList.add('active');});updateUaCount();}}catch(e){}setupAutoSave();saveCampaigns();});
 
 // User Agents System — Dynamic from Useragent.js via API
 let currentUaCategory='desktop';
@@ -2008,6 +2108,7 @@ function getReferralData(){
 }
 
 function saveFormData(){
+  if(window.tdPrefs&&window.tdPrefs.autoSaveConfig===false)return;   // Settings → Auto-save campaign config
   const fields=['websiteUrl','keywords','numSessions','pagesSession','delayMin','delayMax','maxVisits','numThreads','bizName','bizUrl','scrollMode','scrollDirection','scrollDistance','scrollDuration','scrollPagesToOpen','scrollReadTime','scrollAmount','scrollStayTime','visitTimeMs','internalLinkVisitTimeMs','mapsLoadWaitSec','searchResultWaitSec','websiteLoadWaitSec','typingDelayMs','stepRetryAttempts','stepRetryDelaySec','refPlatform','refStayTime','refRedirectDelay','refOrder','refSocialLink'];
   const data={};
   fields.forEach(id=>{const el=document.getElementById(id);if(el)data[id]=el.value;});
@@ -2068,6 +2169,7 @@ function saveCampaigns(){
     }
     const badge=document.getElementById('campBadge');
     if(badge)badge.textContent=cards.length;
+    refreshCampaignSummary();
   }catch(e){}
 }
 
@@ -2075,12 +2177,12 @@ function loadCampaigns(){
   try{
     const saved=localStorage.getItem('trafficdrive_campaigns');
     if(!saved)return;
-    const data=JSON.parse(saved);
+    const data=JSON.parse(saved).filter(c=>c.id||!(DEMO_CAMPAIGNS[c.name]&&DEMO_CAMPAIGNS[c.name]===String(c.url||'').split(' — ')[0]));   // old versions saved invented placeholder cards: never show them
     const list=document.getElementById('campList');
     if(!list)return;
-    // Keep the demo cards if no saved data, otherwise replace
     list.innerHTML='';
     data.forEach(c=>list.appendChild(makeCampaignCard(c)));
+    refreshCampaignSummary();
     const badge=document.getElementById('campBadge');
     if(badge)badge.textContent=data.length;
   }catch(e){}
@@ -2097,7 +2199,7 @@ function makeCampaignCard(c){
   const catLogo=getCategoryLogo(category),catText=getCategoryText(category);
   const parts=String(c.url||'').split(' — ');
   const pureUrl=parts[0],modeText=parts[1]||CAMP_MODE_TEXT[mode]||mode;
-  const stats=c.stats&&c.stats.length?c.stats:[String(c.sessions||0),String(c.runCount||0)];
+  const stats=[String(c.sessions||0),String(c.totalVisits||0)];   // sessions planned, visits actually completed
   const card=document.createElement('div');
   card.className='camp-card';
   card.setAttribute('data-mode',mode);
@@ -2133,10 +2235,11 @@ async function syncSavedCampaigns(){
     const remote=d.campaigns||[];
     // Cards that came from the shared store must follow it — including when an assistant deleted the last one.
     const hadStoredCards=list.querySelectorAll('.camp-card[data-id]').length>0;
-    if(!remote.length&&!hadStoredCards)return; // nothing stored anywhere yet: leave the page as it is (demo cards stay)
+    if(!remote.length&&!hadStoredCards){refreshCampaignSummary();return;} // nothing stored anywhere yet
     list.innerHTML='';
     remote.forEach(c=>list.appendChild(makeCampaignCard(c)));
     saveCampaigns();
+    refreshCampaignSummary();
   }catch(e){}
 }
 
@@ -2285,6 +2388,8 @@ function getUaCampaignData(){
     userAgents:selected,
     uaAutoRotate:uaAutoRotateEnabled,
     uaMode,
+    uaRotation:(document.getElementById('uaRotateMode')||{}).value==='sequential'?'sequential':'random',
+    uaRotateEvery:Math.max(1,parseInt((document.getElementById('uaRotateThreads')||{}).value,10)||1),
   };
 }
 

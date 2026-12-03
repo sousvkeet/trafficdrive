@@ -1207,6 +1207,81 @@ const FINISHED_PROCESS_TTL_MS = 10 * 60 * 1000;
 const MAX_THREADS = Math.max(1, toInt(process.env.TD_MAX_THREADS, 50));
 const MAX_SESSIONS = Math.max(1, toInt(process.env.TD_MAX_SESSIONS, 100000));
 
+// --- Preferences (the Settings page) ----------------------------------------------------------------------------
+// Every setting on the Settings page that is not the language or the browser choice. They live in settings.json, are
+// validated strictly (a wrong type or range is a 400, never silently ignored) and every one of them DOES something:
+//   app      autoStart, minimizeToTray            → the desktop app (main.js)
+//   engines  javascript, loadImages, cookies, blockAds, simulateMouse, timezone, rotateSources, visitOrder
+//            → every campaign (SessionPrefs.js);  maxConcurrent → the most browsers one campaign may run at once
+//   form     defaultSessions, defaultPages, delayMin, delayMax, autoSaveConfig, logLevel → the dashboard
+//   alerts   desktopNotifications + notify*       → desktop notifications about campaigns
+// The defaults reproduce what the app did before these settings existed, so updating changes nothing until a
+// switch is flipped.
+const PREF_SPEC = {
+  autoStart:            { type: 'bool', def: false },
+  minimizeToTray:       { type: 'bool', def: false },
+  autoSaveConfig:       { type: 'bool', def: true },
+  timezone:             { type: 'tz', def: '' },
+  javascript:           { type: 'bool', def: true },
+  loadImages:           { type: 'bool', def: true },
+  cookies:              { type: 'bool', def: true },
+  blockAds:             { type: 'bool', def: false },
+  simulateMouse:        { type: 'bool', def: false },
+  rotateSources:        { type: 'bool', def: false },
+  visitOrder:           { type: 'enum', values: ['sequential', 'shuffle', 'random'], def: 'random' },
+  defaultSessions:      { type: 'int', min: 1, max: MAX_SESSIONS, def: 1000 },
+  defaultPages:         { type: 'int', min: 1, max: 100, def: 5 },
+  delayMin:             { type: 'num', min: 0, max: 3600, def: 3 },
+  delayMax:             { type: 'num', min: 0, max: 3600, def: 7 },
+  maxConcurrent:        { type: 'int', min: 1, max: MAX_THREADS, def: MAX_THREADS },
+  logLevel:             { type: 'enum', values: ['info', 'warn', 'error'], def: 'info' },   // what the dashboard log shows: everything / warnings and errors / errors only
+  desktopNotifications: { type: 'bool', def: false },
+  notifyStarted:        { type: 'bool', def: true },
+  notifyCompleted:      { type: 'bool', def: true },
+  notifyError:          { type: 'bool', def: true },
+  notifyProxyFailure:   { type: 'bool', def: false },
+};
+function prefDefaults() {
+  const d = {};
+  for (const [k, s] of Object.entries(PREF_SPEC)) d[k] = s.def;
+  return d;
+}
+// One value, checked against its definition. Returns the cleaned value or throws a 400 that says what is wrong.
+function checkPref(key, v) {
+  const s = PREF_SPEC[key];
+  if (!s) throw httpError(400, `Unknown setting "${key}"`);
+  if (s.type === 'bool') {
+    if (typeof v !== 'boolean') throw httpError(400, `${key} must be true or false`);
+    return v;
+  }
+  if (s.type === 'enum') {
+    if (!s.values.includes(v)) throw httpError(400, `${key} must be one of: ${s.values.join(', ')}`);
+    return v;
+  }
+  if (s.type === 'tz') {
+    if (v === '' || v === null) return '';
+    if (typeof v !== 'string' || !require('./SessionPrefs.js').validTimezone(v)) throw httpError(400, `${key} must be a timezone such as Asia/Karachi (or empty for this computer's)`);
+    return v;
+  }
+  const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+  if (!Number.isFinite(n) || (s.type === 'int' && !Number.isInteger(n)) || n < s.min || n > s.max) {
+    throw httpError(400, `${key} must be ${s.type === 'int' ? 'a whole number' : 'a number'} from ${s.min} to ${s.max}`);
+  }
+  return n;
+}
+// Saved values → a complete, valid set. A bad or missing entry falls back to its default.
+function normalizePrefs(saved) {
+  const out = prefDefaults();
+  if (saved && typeof saved === 'object') {
+    for (const k of Object.keys(PREF_SPEC)) {
+      if (saved[k] === undefined) continue;
+      try { out[k] = checkPref(k, saved[k]); } catch (_) { /* keep the default */ }
+    }
+  }
+  if (out.delayMin > out.delayMax) out.delayMax = out.delayMin;
+  return out;
+}
+
 function httpError(statusCode, message) {
   const e = new Error(message);
   e.statusCode = statusCode;
@@ -1278,9 +1353,20 @@ function resolveProxies(body) {
 function commonConfig(body) {
   const privacy = PrivacyCatalog.resolve(body);
   const scrollDirection = mapScrollDirection(body.scrollDirection);
+  const prefs = getPrefs();   // Settings page — read fresh for every campaign (and every loop iteration)
   return {
     sessions: Math.min(toPositiveInt(body.sessions, 1), MAX_SESSIONS),
-    threads: Math.min(toPositiveInt(body.threads, 1), MAX_THREADS),
+    threads: Math.min(toPositiveInt(body.threads, 1), MAX_THREADS, prefs.maxConcurrent),
+    browserPrefs: {
+      javascript: prefs.javascript, loadImages: prefs.loadImages, cookies: prefs.cookies,
+      blockAds: prefs.blockAds, simulateMouse: prefs.simulateMouse, timezone: prefs.timezone,
+    },
+    rotateSources: prefs.rotateSources,
+    visitOrder: prefs.visitOrder,
+    // User Agents page: with auto-rotate on, pick sequentially or at random, changing every N sessions.
+    uaRotation: body.uaRotation === 'sequential' ? 'sequential' : 'random',
+    uaRotateEvery: Math.min(toPositiveInt(body.uaRotateEvery, 1), MAX_SESSIONS),
+    uaSeed: Math.floor(Math.random() * 2147483646) + 1,
     headless: !!body.headless,
     proxy: body.proxy || null,
     userAgents: Array.isArray(body.userAgents) ? body.userAgents.filter(u => typeof u === 'string' && u.trim()) : [],
@@ -1482,12 +1568,25 @@ function attachEmitter(proc, emitter) {
   const current = () => proc.emitter === emitter;
   emitter.on('log', (msg, logType) => { if (current()) pushLog(proc, msg, logType); });
   emitter.on('stats', (stats) => { if (current()) proc.stats = stats; });
-  emitter.on('summary', (summary) => { if (current()) proc.summary = summary; });
+  emitter.on('summary', (summary) => {
+    if (!current()) return;
+    proc.summary = summary;
+    // The final tally arrives once per run: add it to the real lifetime totals (once, even if repeated).
+    if (proc._totalsFor !== emitter) { proc._totalsFor = emitter; recordRunTotals(proc, summary); }
+  });
   emitter.on('status', (status) => {
     if (!current()) return;
     proc.status = status;
     if (!TERMINAL_STATUSES.has(status)) { proc.endedAt = null; return; }
     proc.endedAt = proc.endedAt || Date.now();
+    // "stopped" is reported by the Stop handler and again when the run winds down — tell the user once.
+    if (proc._endNotifiedFor !== emitter) {
+      proc._endNotifiedFor = emitter;
+      const d = describeProcess(proc);
+      const what = `${d.modeLabel}${d.target ? ': ' + d.target : ''}`;
+      if (status === 'completed') notify('completed', 'Campaign completed', what);
+      else notify('error', status === 'stopped' ? 'Campaign stopped' : 'Campaign failed', what);
+    }
     if (status === 'completed' && proc.loop && !proc.stopRequested) scheduleLoopRestart(proc);
   });
 }
@@ -1551,6 +1650,10 @@ function startCampaign(mode, body, origin) {
     processes.delete(id);
     throw e;
   }
+  const asked = toPositiveInt(request.threads, 1);
+  if (asked > config.threads) pushLog(proc, `Using ${config.threads} browsers at a time, not ${asked}: Settings → Max Concurrent Sessions allows ${getPrefs().maxConcurrent}`, 'warn');
+  const d = describeProcess(proc);
+  notify('started', 'Campaign started', `${d.modeLabel}${d.target ? ': ' + d.target : ''}`);
   return proc;
 }
 
@@ -1689,9 +1792,18 @@ async function startCampaignVerified(mode, body, origin) {
     if (e.statusCode === 422 && getSettings().proxyAuto.enabled && proxyAutomation.kick()) {
       e.message += ' TrafficDrive is now looking for working proxies for this site in the background — try again in a minute or two.';
     }
+    if (e.statusCode === 422) notify('proxy', 'Proxy check failed — campaign not started', e.message);
     throw e;
   }
   const proc = startCampaign(mode, v.body, origin);
+  // Started from a saved campaign's Run button: count the run on that campaign (its visits are added when it finishes).
+  if (typeof request.savedCampaignId === 'string' && request.savedCampaignId) {
+    try {
+      const list = loadSavedCampaigns();
+      const t = list.find((c) => c.id === request.savedCampaignId);
+      if (t) { t.lastRunAt = Date.now(); t.runCount = (t.runCount || 0) + 1; t.lastProcessId = proc.id; persistSavedCampaigns(list); proc.savedCampaignId = t.id; }
+    } catch (_) {}
+  }
   if (v.info) {
     proc.proxyCheck = v.info;
     const where = v.info.url || 'the test address';
@@ -2715,6 +2827,7 @@ async function handleRequest(req, res) {
       const proc = await startCampaignVerified(t.mode, savedCampaignRequest(t, body.overrides && typeof body.overrides === 'object' ? body.overrides : null), origin);
       t.lastRunAt = Date.now(); t.runCount = (t.runCount || 0) + 1; t.lastProcessId = proc.id;
       persistSavedCampaigns(list);
+      proc.savedCampaignId = t.id;   // its visits are added to the campaign when the run finishes
       pushLog(proc, `Started from saved campaign "${t.name}"`, 'info');
       sendJSON(res, 200, { success: true, processId: proc.id, mode: proc.type, status: proc.status });
     } catch (e) {
@@ -2830,7 +2943,7 @@ async function handleRequest(req, res) {
 
   // --- Settings ---
   if (pathname === '/api/settings' && method === 'GET') {
-    sendJSON(res, 200, { success: true, settings: getSettings(), connection: connectionStatus() });
+    sendJSON(res, 200, { success: true, settings: getSettings(), prefs: getPrefs(), prefDefaults: prefDefaults(), lifetime: getSettings().lifetime, version: getAppVersion(), connection: connectionStatus() });
     return;
   }
   if (pathname === '/api/settings' && method === 'POST') {
@@ -2841,9 +2954,14 @@ async function handleRequest(req, res) {
         if (typeof body.allowMcpConnections !== 'boolean') throw httpError(400, 'allowMcpConnections must be true or false');
         patch.allowMcpConnections = body.allowMcpConnections;
       }
+      if (body.resetPrefs !== undefined && body.resetPrefs !== true) throw httpError(400, 'resetPrefs must be true');
+      if (body.resetPrefs === true && body.prefs !== undefined) throw httpError(400, 'Send either prefs or resetPrefs, not both');
+      // Preferences first: a bad value throws here, before anything at all has been saved.
+      if (body.resetPrefs === true) resetPrefs();
+      else if (body.prefs !== undefined) patchPrefs(body.prefs);
       saveSettings(patch);
       syncConnectionFile(); // takes effect immediately: publish or withdraw the connection file
-      sendJSON(res, 200, { success: true, settings: getSettings(), connection: connectionStatus() });
+      sendJSON(res, 200, { success: true, settings: getSettings(), prefs: getPrefs(), lifetime: getSettings().lifetime, connection: connectionStatus() });
     } catch (e) {
       sendJSON(res, e.statusCode || (e instanceof SyntaxError ? 400 : 500), { success: false, error: e.message });
     }
@@ -2989,6 +3107,9 @@ function getSettings() {
     appSettings = {
       allowMcpConnections: saved.allowMcpConnections !== false,
       proxyAuto: { enabled: pa.enabled !== false, target: Math.min(1000, Math.max(1, parseInt(pa.target, 10) || 50)), fetchEveryMin: validFetchEvery(pa.fetchEveryMin) ? parseInt(pa.fetchEveryMin, 10) : 60 },
+      prefs: normalizePrefs(saved.prefs),
+      // Real totals over the life of this installation: browser sessions run, and visits that completed.
+      lifetime: { sessions: Math.max(0, parseInt(saved.lifetime && saved.lifetime.sessions, 10) || 0), visits: Math.max(0, parseInt(saved.lifetime && saved.lifetime.visits, 10) || 0) },
     };
   }
   return appSettings;
@@ -2997,6 +3118,58 @@ function saveSettings(patch) {
   appSettings = { ...getSettings(), ...patch };
   try { writeJsonFile(SETTINGS_FILE, appSettings); } catch (e) { console.error('[settings] save failed:', e.message); }
   return appSettings;
+}
+
+// --- Preferences: read, change, reset, and tell the desktop app --------------------------------------------------
+const prefsListeners = [];
+function getPrefs() { return getSettings().prefs; }
+function onPrefsChanged(fn) { if (typeof fn === 'function') prefsListeners.push(fn); }
+function firePrefsChanged() {
+  const p = { ...getPrefs() };
+  for (const fn of prefsListeners) { try { fn(p); } catch (e) { console.error('[prefs] listener failed:', e.message); } }
+}
+// patch: { key: value, … } — all or nothing: one bad value and nothing is saved.
+function patchPrefs(patch) {
+  if (!patch || typeof patch !== 'object' || Array.isArray(patch)) throw httpError(400, 'prefs must be an object');
+  const next = { ...getPrefs() };
+  for (const [k, v] of Object.entries(patch)) next[k] = checkPref(k, v);
+  if (next.delayMin > next.delayMax) throw httpError(400, 'delayMin cannot be more than delayMax');
+  saveSettings({ prefs: next });
+  firePrefsChanged();
+  return getPrefs();
+}
+function resetPrefs() {
+  saveSettings({ prefs: prefDefaults() });
+  firePrefsChanged();
+  return getPrefs();
+}
+
+// --- Desktop notifications ---------------------------------------------------------------------------------------
+// The desktop app (main.js) registers a function that shows them; without one (headless backend, tests) nothing happens.
+let desktopNotifier = null;
+function setNotifier(fn) { desktopNotifier = typeof fn === 'function' ? fn : null; }
+// kind: started | completed | error | proxy — only sent when notifications are on AND that kind is switched on.
+function notify(kind, title, body) {
+  const p = getPrefs();
+  if (!desktopNotifier || !p.desktopNotifications) return;
+  const on = { started: p.notifyStarted, completed: p.notifyCompleted, error: p.notifyError, proxy: p.notifyProxyFailure }[kind];
+  if (!on) return;
+  try { desktopNotifier(title, body, kind); } catch (e) { console.error('[notify] failed:', e.message); }
+}
+// Add a finished run to the lifetime totals (and to its saved campaign, if it was started from one).
+function recordRunTotals(proc, summary) {
+  const done = Math.max(0, parseInt(summary && summary.completed, 10) || 0);
+  const failed = Math.max(0, parseInt(summary && summary.failed, 10) || 0);
+  if (!done && !failed) return;
+  const lt = getSettings().lifetime;
+  saveSettings({ lifetime: { sessions: lt.sessions + done + failed, visits: lt.visits + done } });
+  if (proc.savedCampaignId) {
+    try {
+      const list = loadSavedCampaigns();
+      const t = list.find((c) => c.id === proc.savedCampaignId);
+      if (t) { t.totalVisits = (t.totalVisits || 0) + done; persistSavedCampaigns(list); }
+    } catch (_) {}
+  }
 }
 
 // --- Connection file (lets the MCP server attach to this running app) ---------
@@ -3094,4 +3267,7 @@ module.exports = {
   get port() { return PORT; },
   startServer,
   appDataDir,
+  getPrefs,        // main.js: apply autoStart / minimizeToTray, now and whenever they change
+  onPrefsChanged,
+  setNotifier,     // main.js: how desktop notifications are shown
 };

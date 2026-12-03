@@ -5,6 +5,7 @@ const EventEmitter = require('events');
 const stopManager = require('./StopManager.js');
 const { installCaptchaGuard } = require('./CaptchaGuard.js');
 const { installPrivacyGuard } = require('./PrivacyGuard.js');
+const SessionPrefs = require('./SessionPrefs.js');
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
@@ -245,50 +246,9 @@ async function humanType(page, selector, text) {
 }
 
 async function humanScroll(page, scrollDirection, waitTimeMs) {
-  try {
-    await page.evaluate((direction) => {
-      return new Promise((resolve) => {
-        const body = document.body;
-        const html = document.documentElement;
-        const documentHeight = Math.max(
-          body.scrollHeight, body.offsetHeight,
-          html.clientHeight, html.scrollHeight, html.offsetHeight
-        );
-        const viewportHeight = window.innerHeight;
-        const startY = window.scrollY;
-        let targetY;
-
-        if (direction === 'down') {
-          const scrollAmount = documentHeight * (0.6 + Math.random() * 0.2);
-          targetY = Math.min(startY + scrollAmount, documentHeight - viewportHeight);
-        } else {
-          targetY = Math.max(0, startY - (startY * (0.4 + Math.random() * 0.2)));
-        }
-
-        const duration = 2000 + Math.random() * 3000;
-        const startTime = performance.now();
-        const easeInOutQuad = (t) => t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
-
-        function scrollStep(timestamp) {
-          const elapsed = timestamp - startTime;
-          const progress = Math.min(elapsed / duration, 1);
-          const easedProgress = easeInOutQuad(progress);
-          window.scrollTo({ top: startY + (targetY - startY) * easedProgress, behavior: 'auto' });
-          if (progress < 1) {
-            requestAnimationFrame(scrollStep);
-          } else {
-            resolve();
-          }
-        }
-
-        requestAnimationFrame(scrollStep);
-      });
-    }, scrollDirection);
-
-    await sleep(waitTimeMs || randomBetween(500, 2000));
-  } catch (err) {
-    // Page/browser may have been closed mid-scroll — don't crash the session.
-  }
+  // One implementation for every engine: honours the Scroll System page (distance, duration, mode)
+  // and the mouse-movement setting. See SessionPrefs.js.
+  return SessionPrefs.humanScroll(page, scrollDirection, waitTimeMs);
 }
 
 async function smoothNaturalScroll(page, scrollDirectionConfig, scrollDownWaitMs, scrollUpWaitMs) {
@@ -433,7 +393,8 @@ async function runSearchSession(config, emitter, sessionNum, browserTracker, isS
 
   let keyword = '';
   if (keywords && keywords.length > 0) {
-    keyword = pickRandom(keywords);
+    // Settings → "Visit order": sequential, shuffled rounds, or random.
+    keyword = SessionPrefs.pickKeyword(keywords, config.visitOrder, sessionNum, config.uaSeed);
   }
 
   let engineObj = assignedEngine;
@@ -442,7 +403,7 @@ async function runSearchSession(config, emitter, sessionNum, browserTracker, isS
   }
 
   const vp = getViewport(device, autoRotateResolutions, viewportWidth, viewportHeight);
-  const ua = getUserAgent(userAgents, uaAutoRotate, device);
+  const ua = SessionPrefs.pickUserAgent(config, sessionNum, () => getUserAgent(userAgents, uaAutoRotate, device));
 
   const launchArgs = [
     "--no-sandbox",
@@ -514,6 +475,7 @@ async function runSearchSession(config, emitter, sessionNum, browserTracker, isS
     const contextOptions = {
       viewport: { width: vp.width, height: vp.height },
       userAgent: ua,
+      ...SessionPrefs.contextOptions(config),   // JavaScript on/off, timezone (Settings)
     };
     if (proxyOptions && proxyOptions.proxy) {
       contextOptions.proxy = proxyOptions.proxy;
@@ -552,6 +514,9 @@ async function runSearchSession(config, emitter, sessionNum, browserTracker, isS
       privacyLevel,
       onLog: (msg) => emitter.emit('log', msg),
     });
+
+    // Settings page: images, ads, cookies, scroll and mouse behaviour for this session.
+    await SessionPrefs.attach(context, page, config, (m) => emitter.emit('log', `[Session ${sessionNum}] ${m}`));
 
     if (isStopped()) {
       return false;
