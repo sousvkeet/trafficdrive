@@ -68,7 +68,8 @@ const referralShape = {
   platform: z.enum(PLATFORMS).default('random').describe('Social platform the visit appears to come from ("random" picks one per session).'),
   socialStayTimeSeconds: z.number().min(1).max(600).default(5).describe('Seconds to spend on the social platform before continuing.'),
   socialRedirectDelaySeconds: z.number().min(0).max(600).default(2).describe('Seconds to wait before moving on to the target page.'),
-  socialLaunchBehavior: z.enum(['platform_then_target', 'link_then_target', 'platform_then_link_then_target']).optional().describe('Order of visits (default platform_then_target).'),
+  socialLaunchBehavior: z.enum(['platform_then_target', 'link_then_target', 'platform_then_link_then_target']).optional().describe('Order of visits (default platform_then_target). The two "link" behaviors open socialLink before the target; without socialLink they behave like platform_then_target.'),
+  socialLink: url('Optional: a specific page on the social platform to open before the target (a post, profile, …). Opens via the platform as the referrer; used by link_then_target / platform_then_link_then_target.').optional(),
   ...commonShape,
 };
 
@@ -101,6 +102,7 @@ const campaignSchema = z.object({
   socialStayTimeSeconds: referralShape.socialStayTimeSeconds.optional(),
   socialRedirectDelaySeconds: referralShape.socialRedirectDelaySeconds.optional(),
   socialLaunchBehavior: referralShape.socialLaunchBehavior,
+  socialLink: referralShape.socialLink,
   businessName: gmapsShape.businessName.optional(),
   keyword: gmapsShape.keyword,
   website: gmapsShape.website,
